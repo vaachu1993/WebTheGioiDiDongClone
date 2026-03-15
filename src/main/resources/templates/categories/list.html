@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Category Management</title>
+    <!-- TailwindCSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .hover-row:hover {
+            background-color: #f9fafb;
+            transform: scale(1.001);
+            transition: all 0.2s ease;
+        }
+
+        /* Tree view styles */
+        .tree-arrow {
+            transition: transform 0.2s ease;
+            cursor: pointer;
+            display: inline-block;
+            width: 16px;
+            text-align: center;
+        }
+
+        .tree-arrow.expanded {
+            transform: rotate(90deg);
+        }
+
+        .child-category {
+            display: none;
+        }
+
+        .child-category.show {
+            display: table-row;
+        }
+
+        /* Indentation for child categories */
+        .indent-1 { padding-left: 2rem; }
+        .indent-2 { padding-left: 4rem; }
+        .indent-3 { padding-left: 6rem; }
+
+        /* Tree structure lines */
+        .tree-branch {
+            display: inline-block;
+            margin-right: 0.5rem;
+            color: #9ca3af;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+            <div class="flex justify-between items-center">
+                <h1 class="text-3xl font-bold text-gray-800">
+                    <i class="fas fa-folder-tree text-blue-600"></i>
+                    Category Management
+                </h1>
+                <div class="flex gap-3">
+                    <button class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition">
+                        <i class="fas fa-sync"></i>
+                        Sync from TGDD
+                    </button>
+                    <a th:href="@{/categories/new}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition">
+                        <i class="fas fa-plus"></i>
+                        Add New Category
+                    </a>
+                    <button class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition">
+                        <i class="fas fa-trash"></i>
+                        Delete All Categories
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Flash Messages -->
+        <div th:if="${successMessage}" class="bg-green-50 border-l-4 border-green-500 p-4 mb-6 rounded-lg">
+            <div class="flex items-center">
+                <i class="fas fa-check-circle text-green-500 text-xl mr-3"></i>
+                <span class="text-green-800" th:text="${successMessage}"></span>
+            </div>
+        </div>
+
+        <div th:if="${errorMessage}" class="bg-red-50 border-l-4 border-red-500 p-4 mb-6 rounded-lg">
+            <div class="flex items-center">
+                <i class="fas fa-exclamation-circle text-red-500 text-xl mr-3"></i>
+                <span class="text-red-800" th:text="${errorMessage}"></span>
+            </div>
+        </div>
+
+        <!-- Category Table -->
+        <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-800 text-white">
+                        <tr>
+                            <th class="px-6 py-4 text-left text-sm font-semibold">Ảnh</th>
+                            <th class="px-6 py-4 text-left text-sm font-semibold">Tên danh mục</th>
+                            <th class="px-6 py-4 text-left text-sm font-semibold">Slug</th>
+                            <th class="px-6 py-4 text-center text-sm font-semibold">Level</th>
+                            <th class="px-6 py-4 text-center text-sm font-semibold">Thứ tự</th>
+                            <th class="px-6 py-4 text-center text-sm font-semibold">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        <!-- Empty State -->
+                        <tr th:if="${#lists.isEmpty(categories)}">
+                            <td colspan="7" class="px-6 py-12 text-center">
+                                <i class="fas fa-inbox text-gray-300 text-6xl mb-4"></i>
+                                <p class="text-gray-500 text-lg">Chưa có danh mục nào</p>
+                            </td>
+                        </tr>
+
+                        <!-- Category Rows -->
+                        <tr th:each="category : ${categories}"
+                            class="hover-row border-b"
+                            th:classappend="${category.parentId != null} ? 'child-category' : ''"
+                            th:attr="data-category-id=${category.id}, data-parent-id=${category.parentId}, data-level=${category.level}">
+
+                            <!-- Icon/Image Column -->
+                            <td class="px-6 py-4">
+                                <!-- Display Icon if exists -->
+                                <div th:if="${category.hasIcon()}"
+                                     class="flex items-center justify-center w-12 h-12 rounded-lg bg-gray-100">
+                                    <i th:class="${category.icon} + ' text-2xl text-blue-600'"></i>
+                                </div>
+
+                                <!-- Display Image if exists and no icon -->
+                                <div th:if="${!category.hasIcon() and category.hasImage()}"
+                                     class="flex items-center justify-center w-12 h-12 rounded-lg bg-gray-100">
+                                    <img th:src="@{${category.imageUrl}}"
+                                         th:alt="${category.name}"
+                                         class="w-10 h-10 object-contain">
+                                </div>
+
+                                <!-- No icon or image - empty space -->
+                                <div th:if="${!category.hasIcon() and !category.hasImage()}"
+                                     class="w-12 h-12">
+                                </div>
+                            </td>
+
+                            <!-- Category Name Column -->
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-2"
+                                     th:classappend="${category.level == 2} ? 'indent-1' : (${category.level == 3} ? 'indent-2' : '')">
+
+                                    <!-- Level 1: Show arrow if has children -->
+                                    <span th:if="${category.level == 1}">
+                                        <!-- Expand/Collapse Arrow (only for parents with children) -->
+                                        <i th:if="${childrenCountMap.get(category.id) > 0}"
+                                           class="fas fa-chevron-right tree-arrow text-gray-400 text-sm"
+                                           th:attr="data-parent-id=${category.id}"
+                                           onclick="toggleChildren(this)"></i>
+
+                                        <!-- Placeholder space if no children -->
+                                        <span th:if="${childrenCountMap.get(category.id) == null or childrenCountMap.get(category.id) == 0}"
+                                              class="inline-block w-4"></span>
+                                    </span>
+
+                                    <!-- Level 2: Show arrow if has children (level 3), otherwise show branch -->
+                                    <span th:if="${category.level == 2}">
+                                        <!-- Expand/Collapse Arrow if has children -->
+                                        <i th:if="${childrenCountMap.get(category.id) > 0}"
+                                           class="fas fa-chevron-right tree-arrow text-gray-400 text-sm"
+                                           th:attr="data-parent-id=${category.id}"
+                                           onclick="toggleChildren(this)"></i>
+
+                                        <!-- Tree branch if no children -->
+                                        <span th:if="${childrenCountMap.get(category.id) == null or childrenCountMap.get(category.id) == 0}"
+                                              class="tree-branch">└─</span>
+                                    </span>
+
+                                    <!-- Level 3: Show tree branch only -->
+                                    <span th:if="${category.level == 3}" class="tree-branch">
+                                        └─
+                                    </span>
+
+                                    <!-- Category name link -->
+                                    <a th:href="@{/categories/{id}(id=${category.id})}"
+                                       class="text-blue-600 hover:text-blue-800 font-medium"
+                                       th:text="${category.name}">
+                                        Category Name
+                                    </a>
+
+                                    <!-- Sub count badge (for parents with children) -->
+                                    <span th:if="${childrenCountMap.get(category.id) > 0}"
+                                          class="bg-cyan-100 text-cyan-700 text-xs px-2 py-1 rounded-full font-semibold"
+                                          th:text="${childrenCountMap.get(category.id)} + ' sub'">
+                                        8 sub
+                                    </span>
+                                </div>
+                            </td>
+
+                            <!-- Slug Column -->
+                            <td class="px-6 py-4">
+                                <code th:if="${category.slug != null and !category.slug.isEmpty()}"
+                                      class="text-sm text-purple-600 bg-purple-50 px-2 py-1 rounded"
+                                      th:text="${category.slug}">
+                                    dien-thoai
+                                </code>
+                                <span th:if="${category.slug == null or category.slug.isEmpty()}"
+                                      class="text-gray-400">—</span>
+                            </td>
+
+                            <!-- Level Badge Column -->
+                            <td class="px-6 py-4 text-center">
+                                <span class="inline-block bg-blue-500 text-white text-xs px-3 py-1 rounded-full font-bold"
+                                      th:text="${category.levelBadge}">
+                                    L1
+                                </span>
+                            </td>
+
+                            <!-- Sort Order Column -->
+                            <td class="px-6 py-4 text-center">
+                                <span class="text-gray-700 font-medium"
+                                      th:text="${category.sortOrder != null ? category.sortOrder : '0'}">
+                                    0
+                                </span>
+                            </td>
+
+                            <!-- Actions Column -->
+                            <td class="px-6 py-4">
+                                <div class="flex items-center justify-center gap-2">
+                                    <!-- Add Subcategory Button (for level 1 and level 2) -->
+                                    <a th:if="${category.level == 1 or category.level == 2}"
+                                       th:href="@{/categories/new(parentId=${category.id})}"
+                                       class="bg-cyan-500 hover:bg-cyan-600 text-white w-8 h-8 rounded flex items-center justify-center transition"
+                                       title="Add Subcategory">
+                                        <i class="fas fa-plus text-sm"></i>
+                                    </a>
+
+                                    <!-- Edit Button -->
+                                    <a th:href="@{/categories/edit/{id}(id=${category.id})}"
+                                       class="bg-yellow-500 hover:bg-yellow-600 text-white w-8 h-8 rounded flex items-center justify-center transition"
+                                       title="Edit">
+                                        <i class="fas fa-edit text-sm"></i>
+                                    </a>
+
+                                    <!-- Delete Button -->
+                                    <a th:href="@{/categories/delete/{id}(id=${category.id})}"
+                                       class="bg-red-500 hover:bg-red-600 text-white w-8 h-8 rounded flex items-center justify-center transition"
+                                       title="Delete"
+                                       onclick="return confirm('Bạn có chắc chắn muốn xóa danh mục này?')">
+                                        <i class="fas fa-trash text-sm"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Footer Summary -->
+            <div th:if="${!#lists.isEmpty(categories)}" class="bg-blue-50 px-6 py-4 border-t">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center text-blue-800">
+                        <i class="fas fa-info-circle mr-2"></i>
+                        <span>Tổng số danh mục: <strong th:text="${#lists.size(categories)}">0</strong></span>
+                    </div>
+                    <div class="flex gap-3">
+                        <button onclick="expandAll()" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                            <i class="fas fa-expand-alt"></i> Expand All
+                        </button>
+                        <button onclick="collapseAll()" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                            <i class="fas fa-compress-alt"></i> Collapse All
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Back to Products Link -->
+        <div class="mt-6 text-center">
+            <a th:href="@{/products}" class="text-blue-600 hover:text-blue-800 flex items-center justify-center gap-2">
+                <i class="fas fa-arrow-left"></i>
+                Quay lại quản lý sản phẩm
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Toggle children visibility
+        function toggleChildren(element) {
+            const parentId = element.getAttribute('data-parent-id');
+            const childRows = document.querySelectorAll(`tr[data-parent-id="${parentId}"]`);
+            const isExpanded = element.classList.contains('expanded');
+
+            if (isExpanded) {
+                // Collapse
+                element.classList.remove('expanded');
+                childRows.forEach(row => {
+                    row.classList.remove('show');
+                });
+            } else {
+                // Expand
+                element.classList.add('expanded');
+                childRows.forEach(row => {
+                    row.classList.add('show');
+                });
+            }
+        }
+
+        // Expand all categories
+        function expandAll() {
+            const arrows = document.querySelectorAll('.tree-arrow');
+            arrows.forEach(arrow => {
+                if (!arrow.classList.contains('expanded')) {
+                    arrow.classList.add('expanded');
+                    const parentId = arrow.getAttribute('data-parent-id');
+                    const childRows = document.querySelectorAll(`tr[data-parent-id="${parentId}"]`);
+                    childRows.forEach(row => {
+                        row.classList.add('show');
+                    });
+                }
+            });
+        }
+
+        // Collapse all categories
+        function collapseAll() {
+            const arrows = document.querySelectorAll('.tree-arrow');
+            arrows.forEach(arrow => {
+                if (arrow.classList.contains('expanded')) {
+                    arrow.classList.remove('expanded');
+                    const parentId = arrow.getAttribute('data-parent-id');
+                    const childRows = document.querySelectorAll(`tr[data-parent-id="${parentId}"]`);
+                    childRows.forEach(row => {
+                        row.classList.remove('show');
+                    });
+                }
+            });
+        }
+
+        // Auto-expand categories with children on page load (optional)
+        document.addEventListener('DOMContentLoaded', function() {
+            // Uncomment the line below to auto-expand all on load
+            // expandAll();
+        });
+    </script>
+</body>
+</html>
+

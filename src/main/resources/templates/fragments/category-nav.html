@@ -1,0 +1,67 @@
+<!-- Dynamic Category Navigation -->
+<ul class="main-menu" th:if="${categoryTree != null}">
+    <!-- Loop through Level 1 categories (Main Navbar) -->
+    <li th:each="level1 : ${categoryTree}"
+        th:class="${level1.hasChildren()} ? 'has-list' : ''">
+        <a th:href="@{'/' + ${level1.slug}}">
+            <i>
+                <!-- Icon priority: icon > image > default -->
+                <img th:if="${level1.hasIcon()}"
+                     th:src="${'https://cdn.tgdd.vn/content/' + level1.slug + '-24x24.png'}"
+                     th:alt="'icon ' + ${level1.name}"
+                     onerror="this.src='https://cdn.tgdd.vn/content/folder-24x24.png'" />
+
+                <img th:if="${!level1.hasIcon() and level1.hasImage()}"
+                     th:src="@{${level1.imageUrl}}"
+                     th:alt="'icon ' + ${level1.name}"
+                     width="24"
+                     height="24" />
+            </i>
+            <span th:class="${level1.hasChildren()} ? 'has-child' : ''"
+                  th:text="${level1.name}">
+                Category Name
+            </span>
+        </a>
+
+        <!-- Mega Dropdown Menu (Level 2 & Level 3) -->
+        <div th:if="${level1.hasChildren()}" class="navmwg">
+            <!-- Loop through Level 2 categories (Column Groups) -->
+            <div th:each="level2 : ${level1.children}" class="item-child">
+                <strong th:text="${level2.name}">Group Name</strong>
+
+                <!-- Loop through Level 3 categories (Items) -->
+                <a th:each="level3 : ${level2.children}"
+                   th:href="@{'/' + ${level3.slug}}">
+                    <!-- Level 3 Icon/Image -->
+                    <img th:if="${level3.hasIcon()}"
+                         class="lazy-menu"
+                         th:data-src="${'https://cdnv2.tgdd.vn/mwg-static/common/' + level3.slug + '.png'}"
+                         th:alt="'thumb menu'"
+                         width="25px"
+                         onerror="this.src='https://cdnv2.tgdd.vn/mwg-static/common/folder.png'" />
+
+                    <img th:if="${!level3.hasIcon() and level3.hasImage()}"
+                         class="lazy-menu"
+                         th:data-src="@{${level3.imageUrl}}"
+                         th:alt="'thumb menu'"
+                         width="25px" />
+
+                    <h3 th:text="${level3.name}">Subcategory Name</h3>
+
+                    <!-- Badge if exists -->
+                    <span th:if="${level3.badge != null and !level3.badge.isEmpty()}"
+                          class="label-new menuitem_label"
+                          th:text="${level3.badge}">
+                        New
+                    </span>
+                </a>
+            </div>
+        </div>
+    </li>
+</ul>
+
+<!-- Fallback if no categories -->
+<ul class="main-menu" th:unless="${categoryTree != null}">
+    <li><a href="/products"><span>Tất cả sản phẩm</span></a></li>
+</ul>
+

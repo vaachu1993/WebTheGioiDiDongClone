@@ -1,0 +1,876 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security6">
+<body>
+
+<th:block th:fragment="header">
+<!-- Google Tag Manager (noscript) -->
+<noscript>
+    <iframe
+            src="https://www.googletagmanager.com/ns.html?id=GTM-WKQZL8"
+            height="0"
+            width="0"
+            style="display: none; visibility: hidden"
+    ></iframe>
+</noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+<div class="header-top-bar">
+    <div class="banner-media">
+        <div class="media-slider" data-size="1">
+            <div class="item" data-background-color="#FFD400" data-order="1">
+                <a
+                        aria-label="slide"
+                        data-cate="0"
+                        data-place="7994"
+                        href="https://www.thegioididong.com/mua-online-gia-re"
+                        onclick="
+                jQuery.ajax({
+                  url: '/bannertracking?bid=103251&r=' + new Date().getTime(),
+                  async: true,
+                  cache: false,
+                })
+              "
+                ><img
+                        width="1200"
+                        height="44"
+                        loading="lazy"
+                        class="lazyload owl-lazy"
+                        data-src="//cdnv2.tgdd.vn/mwg-static/tgdd/Banner/70/c8/70c8bad73e7ef21fd85569fbf0eae4b0.png"
+                        alt="Banner top bar"
+                /></a>
+            </div>
+        </div>
+    </div>
+</div>
+<header class="header v2024 hasbanner" data-sub="0">
+    <div class="header__top">
+        <div>
+            <a href="/" class="header__logo" aria-label="logo">
+                <i class="iconnewglobal-logo"></i>
+            </a>
+
+            <form
+                    action="/tim-kiem"
+                    onsubmit="return suggestSearch(event);"
+                    class="header__search"
+            >
+                <input
+                        id="skw"
+                        type="text"
+                        class="input-search"
+                        onkeyup="suggestSearch(event)"
+                        placeholder="Bạn tìm gì..."
+                        name="key"
+                        autocomplete="off"
+                        maxlength="100"
+                />
+                <button type="submit" aria-label="button suggest search">
+                    <i class="icon-search"></i>
+                </button>
+                <div id="search-result"></div>
+            </form>
+            <div class="profile">
+                <a th:href="@{/login}" class="name-order active" sec:authorize="!isAuthenticated()">
+                    <i></i> Đăng nhập
+                </a>
+                <a th:href="@{/profile}" class="name-order active" sec:authorize="isAuthenticated()" title="Xem hồ sơ">
+                    <i></i> <span sec:authentication="name">User</span>
+                </a>
+            </div>
+            <a href="/cart" class="header__cart menu-info" id="cart-box">
+                <div class="box-cart">
+                    <i class="iconnewglobal-whitecart"></i>
+                    <span class="cart-number"></span>
+                </div>
+                <span>Giỏ hàng</span>
+                <div class="view-cart">
+                    <span>Đã thêm vào giỏ hàng</span>
+                    <b onclick="window.location.href = '/cart'">Xem giỏ hàng</b>
+                </div>
+            </a>
+
+            <a th:href="@{/loyalty}" class="header__history menu-info" sec:authorize="hasAuthority('USER')" style="width: auto; padding: 0 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-decoration: none; color: white;">
+                <div class="box-history" style="text-align: center; margin-bottom: 3px;">
+                    <i class="fas fa-gift" style="font-size: 20px;"></i>
+                </div>
+                <span style="font-size: 11px;">Tra cứu điểm</span>
+            </a>
+<!--            <a-->
+<!--                    href="javascript:;"-->
+<!--                    class="header__address"-->
+<!--                    onclick="OpenLocation()"-->
+<!--            >-->
+<!--                <i class="icon-location"></i>-->
+<!--                <span>Chọn vị trí để xem giá, thời gian giao:</span>-->
+
+<!--                <div class="remind_location hide">-->
+<!--                    <div class="remind_question">-->
+<!--                        Bạn đang ở tại <b th:text="${location != null ? location.name : 'Hồ Chí Minh'}">Hồ Chí Minh</b>?-->
+<!--                        <p class="remind_change">Sửa</p>-->
+<!--                    </div>-->
+
+<!--                    <p class="remind_content">-->
+<!--                        Giá và đang lấy theo khu vực này.-->
+<!--                    </p>-->
+<!--                    <div class="remind_btn-close"></div>-->
+<!--                </div>-->
+<!--                <script th:src="@{/js/location.js}"></script>-->
+<!--            </a>-->
+        </div>
+    </div>
+    <div class="header__main">
+        <div>
+            <!-- DYNAMIC CATEGORY NAVIGATION - Loaded from Database -->
+            <ul class="main-menu" th:if="${categoryTree != null and !categoryTree.isEmpty()}">
+                <!-- Loop through Level 1 categories (Main Navbar) -->
+                <li th:each="level1 : ${categoryTree}"
+                    th:class="${level1.hasChildren()} ? 'has-list' : ''">
+                    <a th:href="@{'/' + ${level1.slug}}">
+                        <i>
+                            <!-- Show FontAwesome icon if exists -->
+                            <i th:if="${level1.hasIcon()}"
+                               th:class="${level1.icon}"
+                               style="font-size: 24px;"></i>
+
+                            <!-- Show image if no icon but has image -->
+                            <img th:if="${!level1.hasIcon() and level1.hasImage()}"
+                                 th:src="@{${level1.imageUrl}}"
+                                 th:alt="'icon ' + ${level1.name}"
+                                 width="24"
+                                 height="24"/>
+
+                            <!-- Default fallback image if neither icon nor image -->
+                            <img th:if="${!level1.hasIcon() and !level1.hasImage()}"
+                                 src="#"
+                                 th:alt="'icon ' + ${level1.name}"
+                                 width="24"
+                                 height="24"/>
+                        </i>
+                        <span th:class="${level1.hasChildren()} ? 'has-child' : ''"
+                              th:text="${level1.name}">
+                            Category Name
+                        </span>
+                    </a>
+
+                    <!-- Mega Dropdown Menu (Level 2 & Level 3) -->
+                    <div th:if="${level1.hasChildren()}" class="navmwg">
+                        <!-- Loop through Level 2 categories (Column Groups) -->
+                        <div th:each="level2 : ${level1.children}" class="item-child">
+                            <strong th:text="${level2.name}">Group Name</strong>
+
+                            <!-- Loop through Level 3 categories (Items) - Check for null -->
+                            <th:block th:if="${level2.children != null and !level2.children.isEmpty()}">
+                                <a th:each="level3 : ${level2.children}"
+                                   th:href="@{'/' + ${level3.slug}}">
+                                    <!-- Level 3 Icon/Image -->
+                                    <img class="lazy-menu"
+                                         th:if="${level3.hasImage()}"
+                                         th:data-src="@{${level3.imageUrl}}"
+                                         th:alt="'thumb menu'"
+                                         width="25px"/>
+
+                                    <img class="lazy-menu"
+                                         th:if="${!level3.hasImage()}"
+                                         th:data-src="${'https://cdnv2.tgdd.vn/mwg-static/common/' + level3.slug + '.png'}"
+                                         th:alt="'thumb menu'"
+                                         width="25px"
+                                         onerror="this.src='https://cdnv2.tgdd.vn/mwg-static/common/folder.png'"/>
+
+                                    <h3 th:text="${level3.name}">Subcategory Name</h3>
+
+                                    <!-- Badge if exists -->
+                                    <span th:if="${level3.badge != null and !level3.badge.isEmpty()}"
+                                          class="label-new menuitem_label"
+                                          th:text="${level3.badge}">
+                                        New
+                                    </span>
+                                </a>
+                            </th:block>
+                        </div>
+                    </div>
+                </li>
+            </ul>
+
+            <!-- Fallback: Show default link if no categories loaded -->
+            <ul class="main-menu" th:unless="${categoryTree != null and !categoryTree.isEmpty()}">
+                <li><a href="/products"><span>Tất cả sản phẩm</span></a></li>
+            </ul>
+        </div>
+    </div>
+</header>
+<div class="header-overlay">
+    <div><a href="javascript:;">X</a></div>
+</div>
+
+<div class="header-mask"></div>
+
+<div class="popupPMH"></div>
+
+<div class="locationbox__overlay"></div>
+
+<div class="locationbox-v2 v2024 has-suggest-address v2025">
+    <div class="locationbox__item locationbox__item--right">
+        <div class="top-location">
+            <b>Chọn địa chỉ nhận hàng</b>
+            <p class="full-location">
+                <span class="choose-text hide">Khu vực đã chọn</span>
+                <span class="fulladdress-v2 hide"></span>
+                <a
+                        href="javascript:;"
+                        class="resetLocation hide"
+                        onclick="changeLocation()"
+                >
+                    Thiết lập lại
+                </a>
+            </p>
+            <a class="cls-location" href="javascript:;" onclick="closeLocation()"
+            ><i class="close-symbol"></i
+            ></a>
+            <div class="parentBack">
+                <a class="cls-back" href="javascript:;"></a>
+            </div>
+        </div>
+
+        <div class="location-select">
+            <div class="location-milestone hide">
+                <i class="step-province"></i>
+                <i class="row-select"></i>
+                <i class="step-ward"></i>
+            </div>
+            <div class="lst-tab hide location-v4">
+                <a
+                        href="javascript:;"
+                        data-list="#lst-prov"
+                        class="active"
+                        onclick="changeLocationTab($(this))"
+                >
+                    <div class="title-prov">Chọn Tỉnh/Thành</div>
+                    <span class="txt-prov-old"
+                    >Vui lòng chọn Tỉnh/Thành bên dưới</span
+                    >
+                </a>
+                <a
+                        href="javascript:;"
+                        data-list="#lst-ward"
+                        class="disable"
+                        onclick="changeLocationTab($(this))"
+                >
+                    <div class="title-ward">Chọn Phường/Xã</div>
+                    <span class="txt-ward-old hide"
+                    >Vui lòng chọn Phường/Xã bên dưới</span
+                    >
+                </a>
+            </div>
+        </div>
+
+        <div class="location-search hide">
+            <i class="icon-search"></i>
+            <input
+                    onkeyup="suggestLocation(event)"
+                    id="locationSearch"
+                    name="locationSearch"
+                    placeholder="Tìm nhanh tỉnh thành, phường xã"
+            />
+            <a
+                    href="javascript:;"
+                    class="clear-searchbox"
+                    onclick="clearSearchBox()"
+            >
+                <span class="box-relative"><i class="close-itemv3"></i></span>
+            </a>
+        </div>
+
+        <strong class="choose-province__diffence hide"
+        ><span>Thay đổi địa chỉ khác &nbsp;&nbsp;&nbsp;</span></strong
+        >
+        <div class="location-suggestaddress">
+            <i class="icon-search"></i>
+            <input
+                    onkeyup="suggestAddress(event)"
+                    id="locationSuggestAddress"
+                    name="locationSuggestAddress"
+                    placeholder="Nhập địa chỉ (Tòa nhà, Số nhà, Tên đường,...) để gợi ý"
+            />
+
+            <a
+                    href="javascript:;"
+                    class="clear-suggestaddress"
+                    onclick="clearSuggestAddress()"
+            >
+                <span class="box-relative"><i class="close-itemv3"></i></span>
+            </a>
+        </div>
+    </div>
+
+    <div class="listing-location">
+        <div id="suggest-location"></div>
+
+        <div id="suggest-address" style="display: block">
+            <div class="choose-province"><span>Hoặc</span></div>
+            <a href="javascript:;" class="suggest-address-notfound">
+                Chọn địa chỉ
+                <span>Nhập địa chỉ theo Tỉnh/TP, Phường/Xã</span>
+            </a>
+            <ul class="suggest-location"></ul>
+            <input type="hidden" name="suggest-address-ss" value=""/>
+        </div>
+
+        <img
+                class="img-location"
+                src="https://cdnv2.tgdd.vn/mwg-static/common/sample/bro638962249653176064.png"
+        />
+        <div class="search-not-found hide">
+            <img
+                    class="img-not-found"
+                    src="https://cdnv2.tgdd.vn/mwg-static/common/sample/no%20result638962242315596375.png"
+                    alt="not found"
+            />
+            <h3>Không tìm thấy kết quả phù hợp</h3>
+            <span>Hãy thử lại với từ khoá khác</span>
+        </div>
+
+        <div id="lst-prov" class="lst-location hide">
+            <div class="listing-locale">
+                <ul>
+                    <li>
+                        <a
+                                class="province-name"
+                                data-value="1027"
+                                href="javascript:;"
+                                onclick="changePoupProvinceV4(1027, this)"
+                        >
+                            Th&#xE0;nh ph&#x1ED1; H&#x1ED3; Ch&#xED; Minh
+                            <span class="province-name-old"
+                            >H&#x1ED3; Ch&#xED; Minh, B&#xEC;nh D&#x1B0;&#x1A1;ng,
+                    B&#xE0; R&#x1ECB;a - V&#x169;ng T&#xE0;u</span
+                            >
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                                class="province-name"
+                                data-value="1000"
+                                href="javascript:;"
+                                onclick="changePoupProvinceV4(1000, this)"
+                        >
+                            Th&#xE0;nh ph&#x1ED1; H&#xE0; N&#x1ED9;i
+                            <span class="province-name-old"></span>
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                                class="province-name"
+                                data-value="1020"
+                                href="javascript:;"
+                                onclick="changePoupProvinceV4(1020, this)"
+                        >
+                            Th&#xE0;nh ph&#x1ED1; &#x110;&#xE0; N&#x1EB5;ng
+                            <span class="province-name-old"
+                            >Qu&#x1EA3;ng Nam, &#x110;&#xE0; N&#x1EB5;ng</span
+                            >
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                                class="province-name"
+                                data-value="1031"
+                                href="javascript:;"
+                                onclick="changePoupProvinceV4(1031, this)"
+                        >
+                            T&#x1EC9;nh An Giang
+                            <span class="province-name-old"
+                            >An Giang, Ki&#xEA;n Giang</span
+                            >
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                                class="province-name"
+                                data-value="1010"
+                                href="javascript:;"
+                                onclick="changePoupProvinceV4(1010, this)"
+                        >
+                            T&#x1EC9;nh B&#x1EAF;c Ninh
+                            <span class="province-name-old"
+                            >B&#x1EAF;c Giang, B&#x1EAF;c Ninh</span
+                            >
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                                class="province-name"
+                                data-value="1033"
+                                href="javascript:;"
+                                onclick="changePoupProvinceV4(1033, this)"
+                        >
+                            T&#x1EC9;nh C&#xE0; Mau
+                            <span class="province-name-old"
+                            >B&#x1EA1;c Li&#xEA;u, C&#xE0; Mau</span
+                            >
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                                class="province-name"
+                                data-value="1032"
+                                href="javascript:;"
+                                onclick="changePoupProvinceV4(1032, this)"
+                        >
+                            Th&#xE0;nh ph&#x1ED1; C&#x1EA7;n Th&#x1A1;
+                            <span class="province-name-old"
+                            >S&#xF3;c Tr&#x103;ng, C&#x1EA7;n Th&#x1A1;, H&#x1EAD;u
+                    Giang</span
+                            >
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                                class="province-name"
+                                data-value="1001"
+                                href="javascript:;"
+                                onclick="changePoupProvinceV4(1001, this)"
+                        >
+                            T&#x1EC9;nh Cao B&#x1EB1;ng
+                            <span class="province-name-old"></span>
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                                class="province-name"
+                                data-value="1024"
+                                href="javascript:;"
+                                onclick="changePoupProvinceV4(1024, this)"
+                        >
+                            T&#x1EC9;nh &#x110;&#x1EAF;k L&#x1EAF;k
+                            <span class="province-name-old"
+                            >&#x110;&#x1EAF;k L&#x1EAF;k, Ph&#xFA; Y&#xEA;n</span
+                            >
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                                class="province-name"
+                                data-value="1003"
+                                href="javascript:;"
+                                onclick="changePoupProvinceV4(1003, this)"
+                        >
+                            T&#x1EC9;nh &#x110;i&#x1EC7;n Bi&#xEA;n
+                            <span class="province-name-old"></span>
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                                class="province-name"
+                                data-value="1026"
+                                href="javascript:;"
+                                onclick="changePoupProvinceV4(1026, this)"
+                        >
+                            T&#x1EC9;nh &#x110;&#x1ED3;ng Nai
+                            <span class="province-name-old"
+                            >B&#xEC;nh Ph&#x1B0;&#x1EDB;c, &#x110;&#x1ED3;ng Nai</span
+                            >
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                                class="province-name"
+                                data-value="1029"
+                                href="javascript:;"
+                                onclick="changePoupProvinceV4(1029, this)"
+                        >
+                            T&#x1EC9;nh &#x110;&#x1ED3;ng Th&#xE1;p
+                            <span class="province-name-old"
+                            >Ti&#x1EC1;n Giang, &#x110;&#x1ED3;ng Th&#xE1;p</span
+                            >
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                                class="province-name"
+                                data-value="1022"
+                                href="javascript:;"
+                                onclick="changePoupProvinceV4(1022, this)"
+                        >
+                            T&#x1EC9;nh Gia Lai
+                            <span class="province-name-old"
+                            >Gia Lai, B&#xEC;nh &#x110;&#x1ECB;nh</span
+                            >
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                                class="province-name"
+                                data-value="1017"
+                                href="javascript:;"
+                                onclick="changePoupProvinceV4(1017, this)"
+                        >
+                            T&#x1EC9;nh H&#xE0; T&#x129;nh
+                            <span class="province-name-old"></span>
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                                class="province-name"
+                                data-value="1012"
+                                href="javascript:;"
+                                onclick="changePoupProvinceV4(1012, this)"
+                        >
+                            Th&#xE0;nh ph&#x1ED1; H&#x1EA3;i Ph&#xF2;ng
+                            <span class="province-name-old"
+                            >H&#x1EA3;i D&#x1B0;&#x1A1;ng, H&#x1EA3;i Ph&#xF2;ng</span
+                            >
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                                class="province-name"
+                                data-value="1019"
+                                href="javascript:;"
+                                onclick="changePoupProvinceV4(1019, this)"
+                        >
+                            Th&#xE0;nh ph&#x1ED1; Hu&#x1EBF;
+                            <span class="province-name-old"></span>
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                                class="province-name"
+                                data-value="1013"
+                                href="javascript:;"
+                                onclick="changePoupProvinceV4(1013, this)"
+                        >
+                            T&#x1EC9;nh H&#x1B0;ng Y&#xEA;n
+                            <span class="province-name-old"
+                            >Th&#xE1;i B&#xEC;nh, H&#x1B0;ng Y&#xEA;n</span
+                            >
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                                class="province-name"
+                                data-value="1023"
+                                href="javascript:;"
+                                onclick="changePoupProvinceV4(1023, this)"
+                        >
+                            T&#x1EC9;nh Kh&#xE1;nh H&#xF2;a
+                            <span class="province-name-old"
+                            >Kh&#xE1;nh H&#xF2;a, Ninh Thu&#x1EAD;n</span
+                            >
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                                class="province-name"
+                                data-value="1004"
+                                href="javascript:;"
+                                onclick="changePoupProvinceV4(1004, this)"
+                        >
+                            T&#x1EC9;nh Lai Ch&#xE2;u
+                            <span class="province-name-old"></span>
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                                class="province-name"
+                                data-value="1025"
+                                href="javascript:;"
+                                onclick="changePoupProvinceV4(1025, this)"
+                        >
+                            T&#x1EC9;nh L&#xE2;m &#x110;&#x1ED3;ng
+                            <span class="province-name-old"
+                            >L&#xE2;m &#x110;&#x1ED3;ng, &#x110;&#x1EAF;k N&#xF4;ng,
+                    B&#xEC;nh Thu&#x1EAD;n</span
+                            >
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                                class="province-name"
+                                data-value="1008"
+                                href="javascript:;"
+                                onclick="changePoupProvinceV4(1008, this)"
+                        >
+                            T&#x1EC9;nh L&#x1EA1;ng S&#x1A1;n
+                            <span class="province-name-old"></span>
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                                class="province-name"
+                                data-value="1006"
+                                href="javascript:;"
+                                onclick="changePoupProvinceV4(1006, this)"
+                        >
+                            T&#x1EC9;nh L&#xE0;o Cai
+                            <span class="province-name-old"
+                            >L&#xE0;o Cai, Y&#xEA;n B&#xE1;i</span
+                            >
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                                class="province-name"
+                                data-value="1016"
+                                href="javascript:;"
+                                onclick="changePoupProvinceV4(1016, this)"
+                        >
+                            T&#x1EC9;nh Ngh&#x1EC7; An
+                            <span class="province-name-old"></span>
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                                class="province-name"
+                                data-value="1014"
+                                href="javascript:;"
+                                onclick="changePoupProvinceV4(1014, this)"
+                        >
+                            T&#x1EC9;nh Ninh B&#xEC;nh
+                            <span class="province-name-old"
+                            >Nam &#x110;&#x1ECB;nh, Ninh B&#xEC;nh, H&#xE0; Nam</span
+                            >
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                                class="province-name"
+                                data-value="1011"
+                                href="javascript:;"
+                                onclick="changePoupProvinceV4(1011, this)"
+                        >
+                            T&#x1EC9;nh Ph&#xFA; Th&#x1ECD;
+                            <span class="province-name-old"
+                            >H&#xF2;a B&#xEC;nh, V&#x129;nh Ph&#xFA;c, Ph&#xFA;
+                    Th&#x1ECD;</span
+                            >
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                                class="province-name"
+                                data-value="1021"
+                                href="javascript:;"
+                                onclick="changePoupProvinceV4(1021, this)"
+                        >
+                            T&#x1EC9;nh Qu&#x1EA3;ng Ng&#xE3;i
+                            <span class="province-name-old"
+                            >Qu&#x1EA3;ng Ng&#xE3;i, Kon Tum</span
+                            >
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                                class="province-name"
+                                data-value="1009"
+                                href="javascript:;"
+                                onclick="changePoupProvinceV4(1009, this)"
+                        >
+                            T&#x1EC9;nh Qu&#x1EA3;ng Ninh
+                            <span class="province-name-old"></span>
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                                class="province-name"
+                                data-value="1018"
+                                href="javascript:;"
+                                onclick="changePoupProvinceV4(1018, this)"
+                        >
+                            T&#x1EC9;nh Qu&#x1EA3;ng Tr&#x1ECB;
+                            <span class="province-name-old"
+                            >Qu&#x1EA3;ng B&#xEC;nh, Qu&#x1EA3;ng Tr&#x1ECB;</span
+                            >
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                                class="province-name"
+                                data-value="1005"
+                                href="javascript:;"
+                                onclick="changePoupProvinceV4(1005, this)"
+                        >
+                            T&#x1EC9;nh S&#x1A1;n La
+                            <span class="province-name-old"></span>
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                                class="province-name"
+                                data-value="1028"
+                                href="javascript:;"
+                                onclick="changePoupProvinceV4(1028, this)"
+                        >
+                            T&#x1EC9;nh T&#xE2;y Ninh
+                            <span class="province-name-old">Long An, T&#xE2;y Ninh</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                                class="province-name"
+                                data-value="1007"
+                                href="javascript:;"
+                                onclick="changePoupProvinceV4(1007, this)"
+                        >
+                            T&#x1EC9;nh Th&#xE1;i Nguy&#xEA;n
+                            <span class="province-name-old"
+                            >Th&#xE1;i Nguy&#xEA;n, B&#x1EAF;c K&#x1EA1;n</span
+                            >
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                                class="province-name"
+                                data-value="1015"
+                                href="javascript:;"
+                                onclick="changePoupProvinceV4(1015, this)"
+                        >
+                            T&#x1EC9;nh Thanh H&#xF3;a
+                            <span class="province-name-old"></span>
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                                class="province-name"
+                                data-value="1002"
+                                href="javascript:;"
+                                onclick="changePoupProvinceV4(1002, this)"
+                        >
+                            T&#x1EC9;nh Tuy&#xEA;n Quang
+                            <span class="province-name-old"
+                            >H&#xE0; Giang, Tuy&#xEA;n Quang</span
+                            >
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                                class="province-name"
+                                data-value="1030"
+                                href="javascript:;"
+                                onclick="changePoupProvinceV4(1030, this)"
+                        >
+                            T&#x1EC9;nh V&#x129;nh Long
+                            <span class="province-name-old"
+                            >V&#x129;nh Long, Tr&#xE0; Vinh, B&#x1EBF;n Tre</span
+                            >
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <a href="javascript:;" class="suggest-address-back"
+            >Nhập bằng gợi ý địa chỉ</a
+            >
+        </div>
+
+        <div id="lst-ward" class="lst-location hide"></div>
+
+        <div id="lst-address" class="lst-location hide">
+            <span>Số nhà, tên đường</span>
+            <input
+                    type="text"
+                    id="hdLocationAddress"
+                    name="hdLocationAddress"
+                    onkeyup="getLocationAddress(true)"
+                    maxlength="255"
+                    value=""
+                    placeholder="Nhập số nhà, tên đường"
+                    autocomplete="off"
+            />
+            <span class="addressErr"
+            >Vui lòng cho Th&#x1EBF; Gi&#x1EDB;i Di &#x110;&#x1ED9;ng biết số
+            nhà, tên đường để thuận tiện giao hàng cho quý khách.</span
+            >
+            <label>Vui lòng nhập địa chỉ số nhà, tên đường để giao hàng.</label>
+        </div>
+
+        <div class="locationDefault hide">
+            <div>Đặt làm địa chỉ mặc định</div>
+            <div>
+                <label class="switch">
+                    <input type="checkbox" id="chkLocationDefault"/>
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <div class="location-confirm hide">
+        <a href="javascript:;" onclick="locationConfirmV4()"
+        >Xác nhận địa chỉ</a
+        >
+    </div>
+
+    <input type="hidden" id="hdLocationAddressId" value="-1"/>
+    <input type="hidden" id="hdLocationProvinceId" value="0"/>
+    <input type="hidden" id="hdLocationFullAddress" value=""/>
+    <input type="hidden" id="hdLocationWardId" value="0"/>
+    <input type="hidden" id="hdLocationDefault" value="false"/>
+    <b
+            id="h-provincename"
+            style="display: none !important"
+            data-provinceid="0"
+    ></b>
+
+    <div class="locationbox__address">
+        <a href="javascript:;" onclick="closeLocation()"
+        ><i class="close-symbol"></i
+        ></a>
+        <b>Thông tin giao hàng</b>
+        <ul></ul>
+        <a href="javascript:;" class="btn-add"
+        >Thêm thông tin địa chỉ giao hàng mới</a
+        >
+        <a href="javascript:;" class="btn-confirm" onclick="locationConfirmV4()"
+        >Xác nhận</a
+        >
+        <div class="la-delete">
+            <div>
+                <img
+                        src="//cdnv2.tgdd.vn/webmwg/2024/ContentMwg/images/icon-warning-red.png"
+                />
+                <b>Xóa địa chỉ</b>
+                <span>Bạn có chắc chắn muốn xóa địa chỉ này không?</span>
+                <a href="javascript:;" class="btn-delete-cancel">Hủy</a>
+                <a
+                        href="javascript:;"
+                        class="btn-delete-confirm"
+                        onclick="deleteAddress()"
+                >Xóa</a
+                >
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="locationbox__popup new-popup hide" id="lc_pop--sugg">
+    <div
+            class="locationbox__popup--cnt locationbox__popup--suggestion new-locale"
+    >
+        <div class="flex-block">
+            <i class="icon-location"></i>
+            <p>
+                Hãy chọn <b>địa chỉ cụ thể</b> để chúng tôi cung cấp
+                <b>chính xác</b>
+                gi&#xE1; v&#xE0; khuy&#x1EBF;n m&#xE3;i
+            </p>
+        </div>
+        <div class="btn-block">
+            <a href="javascript:;" class="btn-location" onclick="OpenLocation()"
+            ><b>Chọn địa chỉ</b></a
+            >
+            <a
+                    href="javascript:;"
+                    class="btn-location gray"
+                    onclick="SkipLocation()"
+            ><b>Đóng</b></a
+            >
+        </div>
+    </div>
+</div>
+
+<input type="hidden" data-location-twolevel="True"/>
+
+</th:block>
+
+</body>
+</html>

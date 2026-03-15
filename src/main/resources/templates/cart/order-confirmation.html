@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đặt hàng thành công</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50">
+    <div class="container mx-auto px-4 py-8">
+        <div class="max-w-2xl mx-auto">
+            <!-- Success Card -->
+            <div class="bg-white rounded-lg shadow-lg p-12 text-center">
+                <!-- Success Icon -->
+                <div class="mb-6">
+                    <div class="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto">
+                        <i class="fas fa-check-circle text-green-600 text-5xl"></i>
+                    </div>
+                </div>
+
+                <!-- Success Message -->
+                <h1 class="text-3xl font-bold text-gray-800 mb-3">Đặt hàng thành công!</h1>
+                <p class="text-lg text-gray-600 mb-6" th:text="${message}">
+                    Cảm ơn bạn đã đặt hàng!
+                </p>
+
+                <!-- Customer Name -->
+                <div class="bg-blue-50 rounded-lg p-4 mb-6" th:if="${customerName}">
+                    <p class="text-gray-700 mb-2" th:if="${orderId}">
+                        <i class="fas fa-receipt text-blue-600"></i>
+                        Mã đơn hàng: <span class="font-semibold">#<span th:text="${orderId}">0</span></span>
+                    </p>
+                    <p class="text-gray-700 mb-2">
+                        <i class="fas fa-user text-blue-600"></i>
+                        Người nhận: <span class="font-semibold" th:text="${customerName}">Customer</span>
+                    </p>
+                    <p class="text-gray-700">
+                        <i class="fas fa-credit-card text-blue-600"></i>
+                        Phương thức thanh toán: <span class="font-semibold" th:text="${paymentMethod == 'COD' ? 'Thanh toán khi nhận hàng' : 'Thanh toán qua Momo'}">COD</span>
+                    </p>
+                </div>
+
+                <!-- Info Box -->
+                <div class="bg-gray-50 rounded-lg p-6 mb-6 text-left">
+                    <h3 class="font-semibold text-gray-800 mb-3">
+                        <i class="fas fa-info-circle text-blue-600"></i>
+                        Thông tin đơn hàng
+                    </h3>
+                    <ul class="space-y-2 text-gray-600">
+                        <li>
+                            <i class="fas fa-check text-green-600"></i>
+                            Đơn hàng của bạn đã được tiếp nhận
+                        </li>
+                        <li>
+                            <i class="fas fa-check text-green-600"></i>
+                            Chúng tôi sẽ liên hệ với bạn sớm nhất
+                        </li>
+                        <li>
+                            <i class="fas fa-check text-green-600"></i>
+                            Email xác nhận đã được gửi đến hòm thư của bạn
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="/"
+                       class="bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-blue-700 transition">
+                        <i class="fas fa-shopping-bag"></i> Tiếp tục mua sắm
+                    </a>
+                    <a href="/"
+                       class="bg-gray-200 text-gray-800 px-8 py-3 rounded-lg font-semibold hover:bg-gray-300 transition">
+                        <i class="fas fa-home"></i> Về trang chủ
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

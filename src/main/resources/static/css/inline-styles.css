@@ -1,0 +1,250 @@
+/* Banner Media Styles */
+.banner-media {
+  background-color: #ffd400;
+}
+
+/* Location Reminder Styles */
+.remind_location {
+  z-index: 10 !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  background: white;
+  border-radius: 8px;
+  padding: 16px 8px;
+  z-index: 1;
+  position: absolute;
+  top: 50px;
+  width: 300px;
+  left: 0;
+  line-height: 20px;
+  transition: opacity 2s ease;
+  opacity: 1;
+  color: #333333;
+}
+
+.remind_location.fade-out {
+  opacity: 0;
+}
+
+.remind_location::after {
+  content: "";
+  width: 0;
+  height: 0;
+  position: absolute;
+  top: -8px;
+  left: 20%;
+  border-bottom: 10px solid #d9d9d9;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-bottom-color: #fff;
+  z-index: 12;
+}
+
+.remind_location::before {
+  content: "";
+  width: 0;
+  height: 0;
+  position: absolute;
+  bottom: -1px;
+  left: 20%;
+  border-bottom: 10px solid #d9d9d9;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-bottom-color: #fff;
+  z-index: 12;
+}
+
+.remind_change {
+  display: inline;
+  color: #2377e8;
+  margin-left: 4px;
+}
+
+.remind_content {
+  font-size: 12px;
+}
+
+.remind_btn-close {
+  position: absolute;
+  content: "";
+  top: 6px;
+  right: 6px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: #98a2b3;
+  z-index: 2;
+  cursor: pointer;
+}
+
+.remind_btn-close::before {
+  position: absolute;
+  content: "";
+  top: 9px;
+  right: 4px;
+  width: 10px;
+  border-radius: 8px;
+  height: 1px;
+  transform: rotate(45deg);
+  background-color: #fff;
+}
+
+.remind_btn-close::after {
+  position: absolute;
+  content: "";
+  top: 9px;
+  right: 4px;
+  width: 10px;
+  border-radius: 8px;
+  height: 1px;
+  transform: rotate(-45deg);
+  background-color: #fff;
+}
+
+@media (max-width: 640px) {
+  .remind_location {
+    left: -30px;
+  }
+
+  .remind_location::after {
+    top: -16px;
+  }
+}
+
+/* Hot Promotion Styles */
+.hot-promotion.homeproducts-block .products-tabs li.active-tab {
+  border-color: #f79009 !important;
+  background-color: #fff6e3 !important;
+}
+
+/* Flashsale Theme Styles */
+.block-products.relative.has-flashsale {
+  background-color: #fff6e3 !important;
+}
+
+.hot-promotion.homeproducts-block .theme-fs {
+  background-color: #fff6e3 !important;
+}
+
+.hot-promotion.homeproducts-block .listproduct {
+  background-color: #fff6e3 !important;
+}
+
+.hot-promotion.homeproducts-block
+  .theme-fs
+  .timeline-title
+  .listing-timeline
+  a {
+  background-color: #f2f4f7 !important;
+}
+
+.hot-promotion.homeproducts-block
+  .theme-fs
+  .timeline-title
+  .listing-timeline
+  a
+  > span {
+  color: #344054 !important;
+}
+
+.hot-promotion.homeproducts-block
+  .theme-fs
+  .timeline-title
+  .listing-timeline
+  a.active {
+  background-color: #f79009 !important;
+}
+
+.hot-promotion.homeproducts-block
+  .theme-fs
+  .timeline-title
+  .listing-timeline
+  a.active
+  > span {
+  color: #ffffff !important;
+}
+
+.hot-promotion.homeproducts-block
+  .theme-fs
+  .timeline-title
+  .listing-timeline
+  a
+  .countdown-timer
+  label {
+  color: #344054 !important;
+  background-color: #ffffff !important;
+}
+
+.hot-promotion.homeproducts-block
+  .theme-fs
+  .timeline-title
+  .listing-timeline
+  a.active
+  .countdown-timer
+  label {
+  color: #f79009 !important;
+}
+
+.hot-promotion.homeproducts-block
+  .theme-fs
+  .timeline-title
+  .listing-timeline
+  a
+  .title-end {
+  color: #344054 !important;
+}
+
+.hot-promotion.homeproducts-block
+  .theme-fs
+  .timeline-title
+  .listing-timeline
+  a.active
+  .title-end {
+  color: #ffffff !important;
+}
+
+/* Auto Theme Styles */
+.auto-theme .header {
+  position: relative;
+}
+
+.auto-theme .header > img {
+  position: absolute;
+  height: 77px;
+  width: auto;
+  margin: 0;
+  top: 0;
+  width: calc((100% - 1200px) / 2);
+  overflow: hidden;
+  object-fit: cover;
+  max-width: 245px;
+}
+
+.auto-theme .header > img.header-left {
+  left: 0;
+  right: unset;
+  object-position: 100% 0;
+}
+
+.auto-theme .header > img.header-right {
+  right: 0;
+  left: unset;
+  object-position: 0 0;
+}
+
+.auto-theme .iconnewglobal-logo {
+  background-image: url("");
+  height: 52px;
+  width: 229px;
+  background-repeat: no-repeat;
+  background-size: 229px 52px;
+  background-position: unset;
+}
+
+.auto-theme .iconnewglobal-logoheaddmx {
+  background-image: url("");
+  height: 52px;
+  width: 229px;
+  background-repeat: no-repeat;
+  background-size: 229px 52px;
+  background-position: unset;
+}

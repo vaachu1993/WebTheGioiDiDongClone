@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security6">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Admin Panel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gold: { 300: '#fde68a', 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Sidebar active nav item */
+        .sidebar-nav-active {
+            background: linear-gradient(90deg, rgba(251,191,36,0.15) 0%, transparent 100%);
+            border-left: 3px solid #fbbf24;
+        }
+        /* Sidebar thin scrollbar */
+        #sidebar::-webkit-scrollbar { width: 4px; }
+        #sidebar::-webkit-scrollbar-track { background: transparent; }
+        #sidebar::-webkit-scrollbar-thumb { background: #374151; border-radius: 4px; }
+        /* Table row hover */
+        tbody tr:hover { background-color: #fffbeb; }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans antialiased">
+
+<!-- Mobile overlay -->
+<div id="overlay"
+     onclick="closeSidebar()"
+     class="fixed inset-0 bg-black/50 z-20 hidden lg:hidden"></div>
+
+<div class="flex h-screen overflow-hidden">
+
+    <!-- Sidebar (fragment) -->
+    <th:block th:replace="~{admin/fragments/sidebar :: sidebar('dashboard')}"></th:block>
+
+    <!-- Main area -->
+    <div class="flex-1 flex flex-col overflow-hidden min-w-0">
+
+        <!-- Top header -->
+        <header class="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between flex-shrink-0">
+            <div class="flex items-center gap-4">
+                <button onclick="openSidebar()"
+                        class="lg:hidden text-gray-500 hover:text-gray-800 transition">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+                <div>
+                    <h1 class="text-lg font-bold text-gray-800">Dashboard</h1>
+                    <p class="text-xs text-gray-400">Tổng quan hệ thống</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <span sec:authorize="hasAuthority('ADMIN')"
+                      class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/10 text-amber-600 text-xs font-semibold border border-amber-400/30">
+                    <i class="fas fa-crown text-xs"></i> Admin
+                </span>
+                <span sec:authorize="hasAuthority('MANAGER') and !hasAuthority('ADMIN')"
+                      class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-xs font-semibold border border-blue-200">
+                    <i class="fas fa-user-shield text-xs"></i> Manager
+                </span>
+                <div class="w-9 h-9 rounded-full bg-amber-400 flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-user text-black text-sm"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- Page content -->
+        <main class="flex-1 overflow-y-auto p-6">
+
+            <!-- Stats cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-8">
+
+                <!-- Orders -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-amber-50 flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-receipt text-amber-500 text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500 font-medium">Tổng đơn hàng</p>
+                        <p class="text-3xl font-bold text-gray-800" th:text="${totalOrders}">0</p>
+                    </div>
+                </div>
+
+                <!-- Products (ADMIN + MANAGER) -->
+                <div sec:authorize="hasAnyAuthority('ADMIN', 'MANAGER')"
+                     class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-blue-50 flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-box text-blue-500 text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500 font-medium">Sản phẩm</p>
+                        <p class="text-3xl font-bold text-gray-800" th:text="${totalProducts}">0</p>
+                    </div>
+                </div>
+
+                <!-- Categories (ADMIN only) -->
+                <div sec:authorize="hasAuthority('ADMIN')"
+                     class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-green-50 flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-layer-group text-green-500 text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500 font-medium">Danh mục</p>
+                        <p class="text-3xl font-bold text-gray-800" th:text="${totalCategories}">0</p>
+                    </div>
+                </div>
+
+                <!-- Users (ADMIN only) -->
+                <div sec:authorize="hasAuthority('ADMIN')"
+                     class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-purple-50 flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-users text-purple-500 text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500 font-medium">Người dùng</p>
+                        <p class="text-3xl font-bold text-gray-800" th:text="${totalUsers}">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick actions -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-8">
+
+                <a sec:authorize="hasAnyAuthority('ADMIN', 'MANAGER')"
+                   href="/products/add"
+                   class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 hover:border-amber-400 hover:shadow-md transition-all group flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-amber-400 flex items-center justify-center flex-shrink-0 group-hover:bg-amber-500 transition">
+                        <i class="fas fa-plus text-black text-base"></i>
+                    </div>
+                    <div>
+                        <p class="font-semibold text-gray-800 text-sm">Thêm sản phẩm mới</p>
+                        <p class="text-xs text-gray-400 mt-0.5">Đăng sản phẩm lên cửa hàng</p>
+                    </div>
+                    <i class="fas fa-arrow-right ml-auto text-gray-300 group-hover:text-amber-400 transition"></i>
+                </a>
+
+                <a sec:authorize="hasAuthority('ADMIN')"
+                   href="/categories/add"
+                   class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 hover:border-green-400 hover:shadow-md transition-all group flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-green-100 flex items-center justify-center flex-shrink-0 group-hover:bg-green-200 transition">
+                        <i class="fas fa-folder-plus text-green-600 text-base"></i>
+                    </div>
+                    <div>
+                        <p class="font-semibold text-gray-800 text-sm">Thêm danh mục</p>
+                        <p class="text-xs text-gray-400 mt-0.5">Tạo danh mục sản phẩm mới</p>
+                    </div>
+                    <i class="fas fa-arrow-right ml-auto text-gray-300 group-hover:text-green-400 transition"></i>
+                </a>
+
+                <a sec:authorize="hasAnyAuthority('ADMIN', 'MANAGER')"
+                   href="/products"
+                   class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 hover:border-blue-400 hover:shadow-md transition-all group flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center flex-shrink-0 group-hover:bg-blue-100 transition">
+                        <i class="fas fa-list text-blue-500 text-base"></i>
+                    </div>
+                    <div>
+                        <p class="font-semibold text-gray-800 text-sm">Xem sản phẩm</p>
+                        <p class="text-xs text-gray-400 mt-0.5">Quản lý toàn bộ sản phẩm</p>
+                    </div>
+                    <i class="fas fa-arrow-right ml-auto text-gray-300 group-hover:text-blue-400 transition"></i>
+                </a>
+            </div>
+
+            <!-- Recent orders -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center">
+                            <i class="fas fa-clock-rotate-left text-amber-500 text-sm"></i>
+                        </div>
+                        <h2 class="font-bold text-gray-800">Đơn hàng gần đây</h2>
+                    </div>
+                    <span class="text-xs text-gray-400 bg-gray-100 px-3 py-1 rounded-full">5 đơn mới nhất</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="bg-gray-50 text-xs text-gray-500 uppercase tracking-wider">
+                                <th class="px-6 py-3 text-left font-semibold">Mã đơn</th>
+                                <th class="px-6 py-3 text-left font-semibold">Khách hàng</th>
+                                <th class="px-6 py-3 text-left font-semibold hidden sm:table-cell">Số điện thoại</th>
+                                <th class="px-6 py-3 text-left font-semibold hidden md:table-cell">Thanh toán</th>
+                                <th class="px-6 py-3 text-right font-semibold">Tổng tiền</th>
+                                <th class="px-6 py-3 text-left font-semibold hidden lg:table-cell">Ngày đặt</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            <!-- Empty state -->
+                            <tr th:if="${#lists.isEmpty(recentOrders)}">
+                                <td colspan="6" class="px-6 py-12 text-center">
+                                    <div class="flex flex-col items-center gap-3">
+                                        <div class="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center">
+                                            <i class="fas fa-inbox text-gray-400 text-xl"></i>
+                                        </div>
+                                        <p class="text-gray-400 text-sm">Chưa có đơn hàng nào</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            <!-- Rows -->
+                            <tr th:each="order : ${recentOrders}" class="transition-colors">
+                                <td class="px-6 py-4 font-semibold text-gray-800">
+                                    <span class="text-gray-400 font-normal">#</span><span th:text="${order.id}">1</span>
+                                </td>
+                                <td class="px-6 py-4 font-medium text-gray-800" th:text="${order.customerName}">Khách hàng</td>
+                                <td class="px-6 py-4 hidden sm:table-cell text-gray-500" th:text="${order.phone}">0901234567</td>
+                                <td class="px-6 py-4 hidden md:table-cell">
+                                    <span th:if="${order.paymentMethod == 'MOMO'}"
+                                          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-pink-50 text-pink-600 text-xs font-medium">
+                                        <i class="fas fa-wallet text-xs"></i> MoMo
+                                    </span>
+                                    <span th:unless="${order.paymentMethod == 'MOMO'}"
+                                          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-green-50 text-green-600 text-xs font-medium">
+                                        <i class="fas fa-money-bill text-xs"></i> COD
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 text-right font-bold text-gray-800"
+                                    th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT') + ' ₫'}">0 ₫</td>
+                                <td class="px-6 py-4 hidden lg:table-cell text-gray-400 text-xs"
+                                    th:text="${#temporals.format(order.orderDate, 'dd/MM/yyyy HH:mm')}">01/01/2025 10:00</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<script>
+    function openSidebar() {
+        document.getElementById('sidebar').style.transform = 'translateX(0)';
+        document.getElementById('overlay').classList.remove('hidden');
+    }
+    function closeSidebar() {
+        document.getElementById('sidebar').style.transform = 'translateX(-100%)';
+        document.getElementById('overlay').classList.add('hidden');
+    }
+</script>
+</body>
+</html>

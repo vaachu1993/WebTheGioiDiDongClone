@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thanh toán</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+            <h1 class="text-3xl font-bold text-gray-800">
+                <i class="fas fa-credit-card text-green-600"></i>
+                Thanh toán
+            </h1>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Checkout Form -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4">
+                        <i class="fas fa-user text-blue-600"></i>
+                        Thông tin người nhận
+                    </h2>
+
+                    <form th:action="@{/order/submit}" method="post">
+                        <div class="space-y-4">
+                            <!-- Customer Name -->
+                            <div>
+                                <label for="customerName" class="block text-sm font-semibold text-gray-700 mb-2">
+                                    Họ và tên <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text"
+                                       id="customerName"
+                                       name="customerName"
+                                       required
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                       placeholder="Nhập họ và tên của bạn">
+                            </div>
+
+                            <!-- Phone (Optional) -->
+                            <div>
+                                <label for="phone" class="block text-sm font-semibold text-gray-700 mb-2">
+                                    Số điện thoại
+                                </label>
+                                <input type="tel"
+                                       id="phone"
+                                       name="phone"
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                       placeholder="Nhập số điện thoại">
+                            </div>
+
+                            <!-- Address (Optional) -->
+                            <div>
+                                <label for="address" class="block text-sm font-semibold text-gray-700 mb-2">
+                                    Địa chỉ giao hàng
+                                </label>
+                                <textarea id="address"
+                                          name="address"
+                                          rows="3"
+                                          class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                          placeholder="Nhập địa chỉ giao hàng"></textarea>
+                            </div>
+
+                            <!-- Note (Optional) -->
+                            <div>
+                                <label for="note" class="block text-sm font-semibold text-gray-700 mb-2">
+                                    Ghi chú
+                                </label>
+                                <textarea id="note"
+                                          name="note"
+                                          rows="2"
+                                          class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                          placeholder="Ghi chú cho đơn hàng (nếu có)"></textarea>
+                            </div>
+
+                            <!-- Voucher Code -->
+                            <div>
+                                <label for="voucherCode" class="block text-sm font-semibold text-gray-700 mb-2">
+                                    Mã giảm giá
+                                </label>
+                                <div class="flex gap-2">
+                                    <input type="text"
+                                           id="voucherCode"
+                                           name="voucherCode"
+                                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                           placeholder="Nhập mã giảm giá (nếu có)">
+                                    <a href="/loyalty" target="_blank" class="px-4 py-3 bg-blue-100 text-blue-700 rounded-lg whitespace-nowrap hover:bg-blue-200" sec:authorize="hasAuthority('USER')">
+                                        <i class="fas fa-search"></i> Đổi điểm
+                                    </a>
+                                </div>
+                                <p class="text-xs text-gray-500 mt-1" sec:authorize="hasAuthority('USER')">Bạn có thể đổi điểm tích lũy lấy mã giảm giá tại trang <a href="/loyalty" class="text-blue-600 hover:underline">Điểm thưởng</a>.</p>
+                            </div>
+
+                            <!-- Payment Method -->
+                            <div class="pt-4 border-t">
+                                <label class="block text-sm font-semibold text-gray-700 mb-3">
+                                    Phương thức thanh toán <span class="text-red-500">*</span>
+                                </label>
+                                <div class="space-y-3">
+                                    <label class="flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition">
+                                        <input type="radio" name="paymentMethod" value="COD" checked class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300">
+                                        <div class="ml-3">
+                                            <span class="block text-sm font-medium text-gray-900">
+                                                <i class="fas fa-money-bill-wave text-green-600 w-6"></i>
+                                                Thanh toán khi nhận hàng (COD)
+                                            </span>
+                                        </div>
+                                    </label>
+                                    <label class="flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition">
+                                        <input type="radio" name="paymentMethod" value="Momo" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300">
+                                        <div class="ml-3">
+                                            <span class="block text-sm font-medium text-gray-900">
+                                                <i class="fas fa-qrcode text-pink-600 w-6"></i>
+                                                Thanh toán qua Momo
+                                            </span>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="flex gap-4 mt-6">
+                            <a href="/cart" class="flex-1 bg-gray-200 text-gray-800 text-center py-3 rounded-lg font-semibold hover:bg-gray-300 transition">
+                                <i class="fas fa-arrow-left"></i> Quay lại giỏ hàng
+                            </a>
+                            <button type="submit" class="flex-1 bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition">
+                                <i class="fas fa-check-circle"></i> Đặt hàng
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-lg shadow-sm p-6 sticky top-4">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4">Đơn hàng của bạn</h2>
+
+                    <!-- Cart Items -->
+                    <div class="space-y-3 mb-4 max-h-96 overflow-y-auto">
+                        <div th:each="item : ${cartItems}" class="flex gap-3 pb-3 border-b">
+                            <img th:if="${item.product.imageUrl != null}"
+                                 th:src="@{${item.product.imageUrl}}"
+                                 th:alt="${item.product.name}"
+                                 class="w-16 h-16 object-cover rounded">
+                            <div th:if="${item.product.imageUrl == null}"
+                                 class="w-16 h-16 bg-gray-200 rounded flex items-center justify-center">
+                                <i class="fas fa-image text-gray-400"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h4 class="font-semibold text-sm text-gray-800" th:text="${item.product.name}">Product</h4>
+                                <p class="text-xs text-gray-500">
+                                    Số lượng: <span th:text="${item.quantity}">1</span>
+                                </p>
+                                <p class="text-sm text-red-600 font-semibold"
+                                   th:text="${#numbers.formatDecimal(item.subtotal, 0, 'COMMA', 0, 'POINT')} + ' ₫'">
+                                    0 ₫
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Total -->
+                    <div class="border-t pt-4 space-y-2">
+                        <div class="flex justify-between text-base text-gray-600">
+                            <span>Tạm tính:</span>
+                            <span th:text="${#numbers.formatDecimal(cartTotal, 0, 'COMMA', 0, 'POINT')} + ' ₫'">
+                                0 ₫
+                            </span>
+                        </div>
+                        <div class="flex justify-between text-base text-gray-600">
+                            <span>Phí vận chuyển:</span>
+                            <span th:text="${shippingFee == 0} ? 'Miễn phí' : (${#numbers.formatDecimal(shippingFee, 0, 'COMMA', 0, 'POINT')} + ' ₫')">
+                                0 ₫
+                            </span>
+                        </div>
+                        <div class="flex justify-between text-base text-green-600">
+                            <span><i class="fas fa-gift mr-1"></i>Điểm tích lũy dự kiến:</span>
+                            <span th:text="${projectedPoints} + ' điểm'">
+                                0 điểm
+                            </span>
+                        </div>
+                        <div class="flex justify-between text-lg font-bold text-gray-800 pt-2 border-t">
+                            <span>Tổng cộng:</span>
+                            <span class="text-red-600"
+                                  th:text="${#numbers.formatDecimal(finalTotal, 0, 'COMMA', 0, 'POINT')} + ' ₫'">
+                                0 ₫
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 p-3 bg-blue-50 rounded-lg">
+                        <p class="text-xs text-blue-800">
+                            <i class="fas fa-info-circle"></i>
+                            Vui lòng kiểm tra kỹ thông tin trước khi đặt hàng
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+

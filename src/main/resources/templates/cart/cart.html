@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giỏ hàng</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+            <div class="flex justify-between items-center">
+                <h1 class="text-3xl font-bold text-gray-800">
+                    <i class="fas fa-shopping-cart text-blue-600"></i>
+                    Giỏ hàng của bạn
+                </h1>
+                <a href="/" class="text-blue-600 hover:text-blue-800">
+                    <i class="fas fa-arrow-left"></i> Tiếp tục mua sắm
+                </a>
+            </div>
+        </div>
+
+        <!-- Empty Cart -->
+        <div th:if="${cartItems.isEmpty()}" class="bg-white rounded-lg shadow-sm p-12 text-center">
+            <i class="fas fa-shopping-cart text-gray-300 text-6xl mb-4"></i>
+            <p class="text-gray-500 text-lg mb-4">Giỏ hàng của bạn đang trống</p>
+            <a href="/products" class="inline-block bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700">
+                Bắt đầu mua sắm
+            </a>
+        </div>
+
+        <!-- Cart with Items -->
+        <div th:if="${!cartItems.isEmpty()}" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Cart Items -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-700">Sản phẩm</th>
+                                <th class="px-6 py-4 text-center text-sm font-semibold text-gray-700">Đơn giá</th>
+                                <th class="px-6 py-4 text-center text-sm font-semibold text-gray-700">Số lượng</th>
+                                <th class="px-6 py-4 text-center text-sm font-semibold text-gray-700">Thành tiền</th>
+                                <th class="px-6 py-4 text-center text-sm font-semibold text-gray-700">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                            <tr th:each="item : ${cartItems}" class="hover:bg-gray-50">
+                                <!-- Product Info -->
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-4">
+                                        <img th:if="${item.product.imageUrl != null}"
+                                             th:src="@{${item.product.imageUrl}}"
+                                             th:alt="${item.product.name}"
+                                             class="w-20 h-20 object-cover rounded">
+                                        <div th:if="${item.product.imageUrl == null}"
+                                             class="w-20 h-20 bg-gray-200 rounded flex items-center justify-center">
+                                            <i class="fas fa-image text-gray-400"></i>
+                                        </div>
+                                        <div>
+                                            <h3 class="font-semibold text-gray-800" th:text="${item.product.name}">Product Name</h3>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <!-- Price -->
+                                <td class="px-6 py-4 text-center">
+                                    <span class="text-red-600 font-semibold"
+                                          th:text="${#numbers.formatDecimal(item.product.discountedPrice, 0, 'COMMA', 0, 'POINT')} + ' ₫'">
+                                        10,000,000 ₫
+                                    </span>
+                                </td>
+
+                                <!-- Quantity -->
+                                <td class="px-6 py-4 text-center">
+                                    <form th:action="@{/cart/update}" method="post" class="inline-flex items-center gap-2">
+                                        <input type="hidden" name="productId" th:value="${item.product.id}">
+                                        <input type="number"
+                                               name="quantity"
+                                               th:value="${item.quantity}"
+                                               min="1"
+                                               class="w-20 px-2 py-1 border border-gray-300 rounded text-center"
+                                               onchange="this.form.submit()">
+                                    </form>
+                                </td>
+
+                                <!-- Subtotal -->
+                                <td class="px-6 py-4 text-center">
+                                    <span class="text-red-600 font-bold"
+                                          th:text="${#numbers.formatDecimal(item.subtotal, 0, 'COMMA', 0, 'POINT')} + ' ₫'">
+                                        20,000,000 ₫
+                                    </span>
+                                </td>
+
+                                <!-- Actions -->
+                                <td class="px-6 py-4 text-center">
+                                    <a th:href="@{/cart/remove/{id}(id=${item.product.id})}"
+                                       class="text-red-600 hover:text-red-800"
+                                       onclick="return confirm('Bạn có chắc muốn xóa sản phẩm này?')">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Clear Cart Button -->
+                <div class="mt-4">
+                    <a th:href="@{/cart/clear}"
+                       class="text-red-600 hover:text-red-800"
+                       onclick="return confirm('Bạn có chắc muốn xóa toàn bộ giỏ hàng?')">
+                        <i class="fas fa-trash-alt"></i> Xóa toàn bộ giỏ hàng
+                    </a>
+                </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-lg shadow-sm p-6 sticky top-4">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4">Tổng đơn hàng</h2>
+
+                    <div class="space-y-3 mb-6">
+                        <div class="flex justify-between text-gray-600">
+                            <span>Số lượng sản phẩm:</span>
+                            <span class="font-semibold" th:text="${cartItemCount}">0</span>
+                        </div>
+
+                        <div class="border-t pt-3 flex justify-between text-lg font-bold text-gray-800">
+                            <span>Tổng tiền:</span>
+                            <span class="text-red-600"
+                                  th:text="${#numbers.formatDecimal(cartTotal, 0, 'COMMA', 0, 'POINT')} + ' ₫'">
+                                0 ₫
+                            </span>
+                        </div>
+                    </div>
+
+                    <a th:href="@{/cart/checkout}"
+                       class="block w-full bg-red-600 text-white text-center py-3 rounded-lg font-semibold hover:bg-red-700 transition">
+                        <i class="fas fa-credit-card"></i> Thanh toán
+                    </a>
+
+                    <a href="/"
+                       class="block w-full mt-3 bg-gray-200 text-gray-800 text-center py-3 rounded-lg font-semibold hover:bg-gray-300 transition">
+                        <i class="fas fa-shopping-bag"></i> Tiếp tục mua hàng
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
