@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security6">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categories | Admin Panel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gold: { 300: '#fde68a', 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' },
+                        brand: { DEFAULT: '#f59e0b', hover: '#d97706', light: '#fef3c7' } /* Gold/Yellow theme for categories */
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .sidebar-nav-active {
+            background: linear-gradient(90deg, rgba(251,191,36,0.15) 0%, transparent 100%);
+            border-left: 3px solid #fbbf24;
+        }
+        #sidebar::-webkit-scrollbar { width: 4px; }
+        #sidebar::-webkit-scrollbar-track { background: transparent; }
+        #sidebar::-webkit-scrollbar-thumb { background: #374151; border-radius: 4px; }
+        
+        /* Tree view simple css */
+        .child-category { display: none; }
+        .child-category.show { display: table-row; }
+        .tree-arrow { cursor: pointer; display: inline-block; width: 16px; text-align: center; transition: transform 0.2s; }
+        .tree-arrow.expanded { transform: rotate(90deg); color: #f59e0b; }
+        .tree-branch { color: #d1d5db; font-family: monospace; display: inline-block; width: 24px; }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans antialiased text-gray-800">
+
+<div id="overlay"
+     onclick="closeSidebar()"
+     class="fixed inset-0 bg-black/50 z-20 hidden lg:hidden"></div>
+
+<div class="flex h-screen overflow-hidden">
+    <th:block th:replace="~{admin/fragments/sidebar :: sidebar('categories')}"></th:block>
+
+    <div class="flex-1 flex flex-col overflow-hidden min-w-0">
+        <!-- Header -->
+        <header class="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between flex-shrink-0">
+            <div class="flex items-center gap-4">
+                <button onclick="openSidebar()"
+                        class="lg:hidden text-gray-500 hover:text-gray-800 transition">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+                <div></div>
+            </div>
+            <div class="flex items-center gap-3">
+                <span sec:authorize="hasAuthority('ADMIN')"
+                      class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/10 text-amber-600 text-xs font-semibold border border-amber-400/30">
+                    <i class="fas fa-crown text-xs"></i> Admin
+                </span>
+                <span sec:authorize="hasAuthority('MANAGER') and !hasAuthority('ADMIN')"
+                      class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-xs font-semibold border border-blue-200">
+                    <i class="fas fa-user-shield text-xs"></i> Manager
+                </span>
+                <div class="w-9 h-9 rounded-full bg-brand text-white flex items-center justify-center flex-shrink-0 shadow-sm">
+                    <i class="fas fa-user text-sm"></i>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-6 md:p-8 bg-[#f8f9fa]">
+            
+            <!-- Flash Messages -->
+            <div th:if="${successMessage}" class="mb-6 px-4 py-3 rounded text-green-700 bg-green-50 border border-green-200 flex items-center justify-between shadow-sm">
+                <div class="flex items-center"><i class="fas fa-check-circle mr-2 text-green-500"></i> <span th:text="${successMessage}"></span></div>
+            </div>
+            <div th:if="${errorMessage}" class="mb-6 px-4 py-3 rounded text-red-700 bg-red-50 border border-red-200 flex items-center justify-between shadow-sm">
+                <div class="flex items-center"><i class="fas fa-exclamation-circle mr-2 text-red-500"></i> <span th:text="${errorMessage}"></span></div>
+            </div>
+
+            <!-- Page Header -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+                <div>
+                    <h1 class="text-2xl font-semibold text-gray-900">Categories</h1>
+                    <p class="text-sm text-gray-500 mt-1">Manage product categories</p>
+                </div>
+                
+                <div class="flex flex-wrap items-center gap-3">
+                    <button class="inline-flex items-center justify-center px-4 py-2 bg-white border border-gray-300 text-gray-700 text-sm font-medium rounded-md shadow-sm hover:bg-gray-50 transition-colors">
+                        <i class="fas fa-sync mr-2 text-brand"></i> Sync Info
+                    </button>
+                    <a th:href="@{/categories/new}" class="inline-flex items-center justify-center px-4 py-2 bg-brand hover:bg-brand-hover text-white text-sm font-medium rounded-md shadow-sm transition-colors focus:ring-2 focus:ring-offset-2 focus:ring-brand">
+                        <i class="fas fa-plus mr-2"></i> Add Category
+                    </a>
+                </div>
+            </div>
+
+            <!-- Table Card -->
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+                
+                <div class="p-4 border-b border-gray-200 flex flex-col sm:flex-row justify-between gap-4 items-center">
+                    <div class="relative w-full sm:max-w-xs">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-search text-gray-400 text-sm"></i>
+                        </div>
+                        <input type="text" placeholder="Search categories..." class="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-md text-sm focus:ring-brand focus:border-brand focus:outline-none placeholder-gray-400">
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-50/50 border-b border-gray-200">
+                                <th class="w-20 px-6 py-4 text-xs font-semibold text-gray-700 uppercase tracking-wider text-center">Image</th>
+                                <th class="px-6 py-4 text-xs font-semibold text-gray-700 uppercase tracking-wider">Category Name</th>
+                                <th class="px-6 py-4 text-xs font-semibold text-gray-700 uppercase tracking-wider">Slug</th>
+                                <th class="px-6 py-4 text-xs font-semibold text-gray-700 uppercase tracking-wider">Level</th>
+                                <th class="px-6 py-4 text-xs font-semibold text-gray-700 uppercase tracking-wider text-center">Sort</th>
+                                <th class="px-6 py-4 text-xs font-semibold text-gray-700 uppercase tracking-wider text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            
+                            <tr th:if="${#lists.isEmpty(categories)}">
+                                <td colspan="6" class="px-6 py-12 text-center text-gray-500">
+                                    <div class="flex flex-col items-center">
+                                        <i class="fas fa-folder-open text-4xl mb-3 text-gray-300"></i>
+                                        <p>No categories found</p>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <tr th:each="category : ${categories}"
+                                class="hover:bg-brand-light/30 transition-colors"
+                                th:classappend="${category.parentId != null} ? 'child-category' : ''"
+                                th:attr="data-category-id=${category.id}, data-parent-id=${category.parentId}, data-level=${category.level}">
+                                
+                                <td class="px-6 py-3 text-center">
+                                    <div th:if="${category.hasIcon()}" class="inline-flex items-center justify-center w-10 h-10 rounded bg-brand-light text-brand">
+                                        <i th:class="${category.icon} + ' text-lg'"></i>
+                                    </div>
+                                    <div th:if="${!category.hasIcon() and category.hasImage()}" class="inline-flex items-center justify-center w-10 h-10 rounded border border-gray-200 bg-white p-1">
+                                        <img th:src="@{${category.imageUrl}}" class="max-w-full max-h-full object-contain">
+                                    </div>
+                                    <div th:if="${!category.hasIcon() and !category.hasImage()}" class="inline-flex items-center justify-center w-10 h-10 rounded bg-gray-50 text-gray-300 border border-gray-100">
+                                        <i class="fas fa-folder text-lg"></i>
+                                    </div>
+                                </td>
+
+                                <td class="px-6 py-3">
+                                    <div class="flex items-center" th:classappend="${category.level == 2} ? 'ml-6' : (${category.level == 3} ? 'ml-12' : '')">
+                                        <span th:if="${category.level == 1}">
+                                            <i th:if="${childrenCountMap.get(category.id) > 0}" class="fas fa-chevron-right tree-arrow text-gray-400 text-xs mr-2" th:attr="data-parent-id=${category.id}" onclick="toggleChildren(this)"></i>
+                                            <span th:if="${childrenCountMap.get(category.id) == null or childrenCountMap.get(category.id) == 0}" class="inline-block w-5 mr-2"></span>
+                                        </span>
+                                        <span th:if="${category.level == 2}">
+                                            <i th:if="${childrenCountMap.get(category.id) > 0}" class="fas fa-chevron-right tree-arrow text-gray-400 text-xs mr-2" th:attr="data-parent-id=${category.id}" onclick="toggleChildren(this)"></i>
+                                            <span th:if="${childrenCountMap.get(category.id) == null or childrenCountMap.get(category.id) == 0}" class="tree-branch mr-1 text-gray-300">└─</span>
+                                        </span>
+                                        <span th:if="${category.level == 3}" class="tree-branch mr-1 text-gray-300">└─</span>
+
+                                        <a th:href="@{/categories/{id}(id=${category.id})}" class="font-medium text-gray-900 hover:text-brand transition-colors" th:text="${category.name}">Category</a>
+                                        
+                                        <span th:if="${childrenCountMap.get(category.id) > 0}" class="ml-2 bg-gray-100 text-gray-500 text-xs px-2 py-0.5 rounded-full font-medium border border-gray-200" th:text="${childrenCountMap.get(category.id)} + ' sub'">2 sub</span>
+                                    </div>
+                                </td>
+
+                                <td class="px-6 py-3 whitespace-nowrap">
+                                    <code th:if="${category.slug != null and !category.slug.isEmpty()}" class="text-xs text-gray-600 bg-gray-100 px-2 py-1 rounded" th:text="${category.slug}">slug</code>
+                                    <span th:if="${category.slug == null or category.slug.isEmpty()}" class="text-gray-400">—</span>
+                                </td>
+
+                                <td class="px-6 py-3 whitespace-nowrap">
+                                    <span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-semibold"
+                                          th:classappend="${category.level == 1 ? 'bg-brand text-white' : (category.level == 2 ? 'bg-orange-100 text-orange-800' : 'bg-gray-100 text-gray-600')}"
+                                          th:text="${category.levelBadge}">L1</span>
+                                </td>
+
+                                <td class="px-6 py-3 text-center whitespace-nowrap text-sm text-gray-500" th:text="${category.sortOrder != null ? category.sortOrder : '0'}">0</td>
+
+                                <td class="px-6 py-3 whitespace-nowrap text-right font-medium">
+                                    <div class="flex items-center justify-end gap-3 text-gray-400">
+                                        <a th:if="${category.level == 1 or category.level == 2}" th:href="@{/categories/new(parentId=${category.id})}" class="hover:text-amber-500 transition-colors" title="Add Subcategory">
+                                            <i class="fas fa-plus"></i>
+                                        </a>
+                                        <a th:href="@{/categories/edit/{id}(id=${category.id})}" sec:authorize="hasAnyAuthority('ADMIN', 'MANAGER')" class="hover:text-amber-500 transition-colors" title="Edit">
+                                            <i class="far fa-edit"></i>
+                                        </a>
+                                        <a th:href="@{/categories/delete/{id}(id=${category.id})}" sec:authorize="hasAnyAuthority('ADMIN', 'MANAGER')" onclick="return confirm('Bạn có chắc chắn muốn xóa danh mục này?')" class="hover:text-red-500 transition-colors" title="Delete">
+                                            <i class="far fa-trash-alt"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div th:if="${!#lists.isEmpty(categories)}" class="px-6 py-4 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-4 bg-gray-50/30">
+                    <div class="text-sm text-gray-500">
+                        Total categories: <span class="font-medium text-gray-900" th:text="${#lists.size(categories)}">0</span>
+                    </div>
+                    <div class="flex gap-4">
+                        <button onclick="expandAll()" class="text-sm text-brand hover:text-brand-hover font-medium transition-colors">
+                            <i class="fas fa-expand-alt mr-1"></i> Expand All
+                        </button>
+                        <button onclick="collapseAll()" class="text-sm text-brand hover:text-brand-hover font-medium transition-colors">
+                            <i class="fas fa-compress-alt mr-1"></i> Collapse All
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<script>
+    function openSidebar() {
+        document.getElementById('sidebar').style.transform = 'translateX(0)';
+        document.getElementById('overlay').classList.remove('hidden');
+    }
+    function closeSidebar() {
+        document.getElementById('sidebar').style.transform = 'translateX(-100%)';
+        document.getElementById('overlay').classList.add('hidden');
+    }
+
+    function toggleChildren(element) {
+        const parentId = element.getAttribute('data-parent-id');
+        const childRows = document.querySelectorAll(`tr[data-parent-id="${parentId}"]`);
+        const isExpanded = element.classList.contains('expanded');
+
+        if (isExpanded) {
+            element.classList.remove('expanded');
+            childRows.forEach(row => { row.classList.remove('show'); });
+        } else {
+            element.classList.add('expanded');
+            childRows.forEach(row => { row.classList.add('show'); });
+        }
+    }
+
+    function expandAll() {
+        const arrows = document.querySelectorAll('.tree-arrow');
+        arrows.forEach(arrow => {
+            if (!arrow.classList.contains('expanded')) {
+                arrow.classList.add('expanded');
+                const parentId = arrow.getAttribute('data-parent-id');
+                const childRows = document.querySelectorAll(`tr[data-parent-id="${parentId}"]`);
+                childRows.forEach(row => { row.classList.add('show'); });
+            }
+        });
+    }
+
+    function collapseAll() {
+        const arrows = document.querySelectorAll('.tree-arrow');
+        arrows.forEach(arrow => {
+            if (arrow.classList.contains('expanded')) {
+                arrow.classList.remove('expanded');
+                const parentId = arrow.getAttribute('data-parent-id');
+                const childRows = document.querySelectorAll(`tr[data-parent-id="${parentId}"]`);
+                childRows.forEach(row => { row.classList.remove('show'); });
+            }
+        });
+    }
+</script>
+
+</body>
+</html>

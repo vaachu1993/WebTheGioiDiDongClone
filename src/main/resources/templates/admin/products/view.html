@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security6">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gold: { 300: '#fde68a', 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' },
+                        brand: { DEFAULT: '#f15a24', hover: '#d94f1c', light: '#fdf2ed' }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .sidebar-nav-active {
+            background: linear-gradient(90deg, rgba(251,191,36,0.15) 0%, transparent 100%);
+            border-left: 3px solid #fbbf24;
+        }
+        #sidebar::-webkit-scrollbar { width: 4px; }
+        #sidebar::-webkit-scrollbar-track { background: transparent; }
+        #sidebar::-webkit-scrollbar-thumb { background: #374151; border-radius: 4px; }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans antialiased text-gray-800">
+
+<div id="overlay"
+     onclick="closeSidebar()"
+     class="fixed inset-0 bg-black/50 z-20 hidden lg:hidden"></div>
+
+<div class="flex h-screen overflow-hidden">
+    <th:block th:replace="~{admin/fragments/sidebar :: sidebar('products')}"></th:block>
+
+    <div class="flex-1 flex flex-col overflow-hidden min-w-0">
+        <!-- Header -->
+        <header class="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between flex-shrink-0">
+            <div class="flex items-center gap-4">
+                <button onclick="openSidebar()"
+                        class="lg:hidden text-gray-500 hover:text-gray-800 transition">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+            <div class="flex items-center gap-3">
+                <span sec:authorize="hasAuthority('ADMIN')"
+                      class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/10 text-amber-600 text-xs font-semibold border border-amber-400/30">
+                    <i class="fas fa-crown text-xs"></i> Admin
+                </span>
+                <span sec:authorize="hasAuthority('MANAGER') and !hasAuthority('ADMIN')"
+                      class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-xs font-semibold border border-blue-200">
+                    <i class="fas fa-user-shield text-xs"></i> Manager
+                </span>
+                <div class="w-9 h-9 rounded-full bg-brand text-white flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-user text-sm"></i>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-6 md:p-8 bg-[#f8f9fa]">
+            
+            <div class="max-w-4xl mx-auto">
+                <!-- Page Header -->
+                <div class="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2 text-sm text-gray-500 mb-2">
+                            <a th:href="@{/products}" class="hover:text-brand transition-colors">Products</a>
+                            <span><i class="fas fa-chevron-right text-xs"></i></span>
+                            <span class="text-gray-900 font-medium whitespace-nowrap overflow-hidden text-ellipsis max-w-[200px] inline-block align-bottom" th:text="${product.name}">Product Name</span>
+                        </div>
+                        <h1 class="text-2xl font-semibold text-gray-900">Chi tiết sản phẩm</h1>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <a th:href="@{/products/edit/{id}(id=${product.id})}" sec:authorize="hasAnyAuthority('ADMIN', 'MANAGER')" class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-md font-semibold text-gray-700 hover:bg-gray-50 text-sm transition-colors shadow-sm">
+                            <i class="far fa-edit mr-2"></i> Edit
+                        </a>
+                        <a th:href="@{/products/delete/{id}(id=${product.id})}" sec:authorize="hasAnyAuthority('ADMIN', 'MANAGER')" onclick="return confirm('Bạn có chắc chắn muốn xóa sản phẩm này?')" class="inline-flex items-center px-4 py-2 bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 rounded-md font-semibold text-sm transition-colors shadow-sm">
+                            <i class="far fa-trash-alt mr-2"></i> Delete
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Info Card -->
+                <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+                    <div class="p-6 sm:p-8 flex flex-col md:flex-row gap-8">
+                        
+                        <!-- Image Column -->
+                        <div class="md:w-1/3 flex-shrink-0">
+                            <div class="aspect-square w-full border border-gray-200 rounded-lg overflow-hidden bg-white p-4 flex items-center justify-center relative">
+                                <img th:if="${product.imageUrl != null}" 
+                                     th:src="@{${product.imageUrl}}" 
+                                     alt="Product Image" 
+                                     class="w-full h-full object-contain">
+                                <div th:if="${product.imageUrl == null}" class="flex flex-col items-center justify-center text-gray-400">
+                                    <i class="fas fa-image text-4xl mb-2"></i>
+                                    <span class="text-sm">Không có ảnh</span>
+                                </div>
+                                <span th:if="${product.isPromotion}" class="absolute top-3 right-3 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded shadow-sm">
+                                    SALE -<span th:text="${product.promotionPercent}"></span>%
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Details Column -->
+                        <div class="md:w-2/3 flex flex-col">
+                            <div class="mb-6">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <span class="bg-blue-50 text-blue-600 text-xs font-semibold px-2.5 py-1.5 rounded" th:text="${product.category?.name}">Category</span>
+                                    <span class="text-xs font-mono text-gray-500 bg-gray-100 px-2 py-1 rounded" th:text="'PRD' + ${#numbers.formatInteger(product.id, 3)}">PRD001</span>
+                                </div>
+                                <h2 class="text-2xl font-bold text-gray-900 mb-2" th:text="${product.name}">Product Name</h2>
+                                
+                                <div class="mt-4 p-4 rounded-lg border" th:classappend="${product.isPromotion} ? 'bg-orange-50 border-brand-light' : 'bg-gray-50 border-gray-100'">
+                                    <div th:if="${product.isPromotion}" class="flex flex-col gap-1">
+                                        <div class="text-sm text-gray-500 flex items-center justify-between">
+                                            <span>Giá gốc:</span>
+                                            <span class="line-through" th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')} + '₫'">0₫</span>
+                                        </div>
+                                        <div class="text-sm text-green-600 flex items-center justify-between">
+                                            <span>Tiết kiệm:</span>
+                                            <span th:text="'-' + ${#numbers.formatDecimal(product.discountAmount, 0, 'COMMA', 0, 'POINT')} + '₫'">-0₫</span>
+                                        </div>
+                                        <div class="text-lg font-bold text-red-600 flex items-center justify-between mt-2 pt-2 border-t border-orange-200/50">
+                                            <span>Giá bán:</span>
+                                            <span class="text-2xl" th:text="${#numbers.formatDecimal(product.discountedPrice, 0, 'COMMA', 0, 'POINT')} + '₫'">0₫</span>
+                                        </div>
+                                    </div>
+                                    <div th:unless="${product.isPromotion}" class="flex items-center justify-between">
+                                        <span class="text-sm text-gray-500">Giá bán:</span>
+                                        <span class="text-2xl font-bold text-brand" th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')} + '₫'">0₫</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="prose prose-sm max-w-none text-gray-600 flex-1">
+                                <h3 class="text-sm font-semibold text-gray-900 mb-2 uppercase tracking-wider">Mô tả sản phẩm</h3>
+                                <div class="bg-gray-50/50 rounded-md p-4 border border-gray-100 min-h-[100px] whitespace-pre-wrap" th:text="${product.description ?: 'Chưa có thông tin mô tả chi tiết cho sản phẩm này.'}"></div>
+                            </div>
+
+                            <!-- Actions Footer -->
+                            <div class="mt-8 pt-6 border-t border-gray-100 flex items-center justify-between">
+                                <a th:href="@{/products}" class="text-gray-500 hover:text-gray-900 text-sm font-medium transition-colors">
+                                    <i class="fas fa-arrow-left mr-1"></i> Quay lại
+                                </a>
+                                
+                                <form th:action="@{/cart/add}" method="post" class="m-0">
+                                    <input type="hidden" name="productId" th:value="${product.id}">
+                                    <input type="hidden" name="quantity" value="1">
+                                    <button type="submit" class="inline-flex items-center px-6 py-3 bg-brand hover:bg-brand-hover text-white rounded-md font-semibold text-sm transition-colors focus:ring-2 focus:ring-offset-2 focus:ring-brand shadow-sm">
+                                        <i class="fas fa-shopping-cart mr-2"></i> Mua ngay
+                                    </button>
+                                </form>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<script>
+    function openSidebar() {
+        document.getElementById('sidebar').style.transform = 'translateX(0)';
+        document.getElementById('overlay').classList.remove('hidden');
+    }
+    function closeSidebar() {
+        document.getElementById('sidebar').style.transform = 'translateX(-100%)';
+        document.getElementById('overlay').classList.add('hidden');
+    }
+</script>
+
+</body>
+</html>

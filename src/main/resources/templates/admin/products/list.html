@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security6">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sản phẩm | Admin Panel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gold: { 300: '#fde68a', 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' },
+                        brand: { DEFAULT: '#f15a24', hover: '#d94f1c', light: '#fdf2ed' } /* Accent color matching Image 2 */
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .sidebar-nav-active {
+            background: linear-gradient(90deg, rgba(251,191,36,0.15) 0%, transparent 100%);
+            border-left: 3px solid #fbbf24;
+        }
+        #sidebar::-webkit-scrollbar { width: 4px; }
+        #sidebar::-webkit-scrollbar-track { background: transparent; }
+        #sidebar::-webkit-scrollbar-thumb { background: #374151; border-radius: 4px; }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans antialiased text-gray-800">
+
+<div id="overlay"
+     onclick="closeSidebar()"
+     class="fixed inset-0 bg-black/50 z-20 hidden lg:hidden"></div>
+
+<div class="flex h-screen overflow-hidden">
+    <th:block th:replace="~{admin/fragments/sidebar :: sidebar('products')}"></th:block>
+
+    <div class="flex-1 flex flex-col overflow-hidden min-w-0">
+        <!-- Top header -->
+        <header class="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between flex-shrink-0">
+            <div class="flex items-center gap-4">
+                <button onclick="openSidebar()"
+                        class="lg:hidden text-gray-500 hover:text-gray-800 transition">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+                <div>
+                     <!-- Removed duplicated header text here, keeping it clean -->
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <span sec:authorize="hasAuthority('ADMIN')"
+                      class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/10 text-amber-600 text-xs font-semibold border border-amber-400/30">
+                    <i class="fas fa-crown text-xs"></i> Admin
+                </span>
+                <span sec:authorize="hasAuthority('MANAGER') and !hasAuthority('ADMIN')"
+                      class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-xs font-semibold border border-blue-200">
+                    <i class="fas fa-user-shield text-xs"></i> Manager
+                </span>
+                <div class="w-9 h-9 rounded-full bg-brand text-white flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-user text-sm"></i>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-6 md:p-8 bg-[#f8f9fa]">
+            
+            <!-- Flash Messages -->
+            <div th:if="${successMessage}" class="mb-6 px-4 py-3 rounded text-green-700 bg-green-50 border border-green-200 flex items-center justify-between">
+                <div class="flex items-center"><i class="fas fa-check-circle mr-2"></i> <span th:text="${successMessage}"></span></div>
+            </div>
+            <div th:if="${errorMessage}" class="mb-6 px-4 py-3 rounded text-red-700 bg-red-50 border border-red-200 flex items-center justify-between">
+                <div class="flex items-center"><i class="fas fa-exclamation-circle mr-2"></i> <span th:text="${errorMessage}"></span></div>
+            </div>
+
+            <!-- Page Header Container -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+                <div>
+                    <h1 class="text-2xl font-semibold text-gray-900">Inventory</h1>
+                    <p class="text-sm text-gray-500 mt-1">Manage your product inventory</p>
+                </div>
+                
+                <div sec:authorize="hasAnyAuthority('ADMIN', 'MANAGER')">
+                    <a th:href="@{/products/new}" class="inline-flex items-center justify-center px-4 py-2 bg-brand hover:bg-brand-hover text-white text-sm font-medium rounded-md shadow-sm transition-colors focus:ring-2 focus:ring-offset-2 focus:ring-brand">
+                        Add Product
+                    </a>
+                </div>
+            </div>
+
+            <!-- Table Card -->
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+                
+                <!-- Toolbar -->
+                <div class="p-4 border-b border-gray-200 flex flex-col sm:flex-row justify-between gap-4">
+                    <div class="relative w-full sm:max-w-xs">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-search text-gray-400 text-sm"></i>
+                        </div>
+                        <input type="text" placeholder="Search products..." class="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-md text-sm focus:ring-brand focus:border-brand focus:outline-none placeholder-gray-400">
+                    </div>
+                    
+                    <div class="flex items-center gap-2">
+                        <button class="inline-flex items-center gap-2 px-3 py-2 bg-white border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50">
+                            <i class="fas fa-filter text-gray-400"></i> Filter
+                        </button>
+                        <button class="inline-flex items-center gap-2 px-3 py-2 bg-white border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50">
+                            <i class="fas fa-file-excel text-gray-400"></i> Excel
+                        </button>
+                        <button class="inline-flex items-center gap-2 px-3 py-2 bg-white border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50">
+                            <i class="fas fa-file-pdf text-gray-400"></i> PDF
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-50/50 border-b border-gray-200">
+                                <th class="px-6 py-4 text-xs font-semibold text-gray-700 uppercase tracking-wider">Product</th>
+                                <th class="px-6 py-4 text-xs font-semibold text-gray-700 uppercase tracking-wider">Code</th>
+                                <th class="px-6 py-4 text-xs font-semibold text-gray-700 uppercase tracking-wider">Category</th>
+                                <th class="px-6 py-4 text-xs font-semibold text-gray-700 uppercase tracking-wider">Price</th>
+                                <th class="px-6 py-4 text-xs font-semibold text-gray-700 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-4 text-xs font-semibold text-gray-700 uppercase tracking-wider text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            <tr th:if="${#lists.isEmpty(products)}">
+                                <td colspan="6" class="px-6 py-12 text-center text-gray-500">
+                                    <div class="flex flex-col items-center">
+                                        <i class="fas fa-inbox text-4xl mb-3 text-gray-300"></i>
+                                        <p>No products found properly</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:each="product : ${products}" class="hover:bg-gray-50/50 transition-colors group">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-4">
+                                        <div class="h-10 w-10 sm:h-12 sm:w-12 flex-shrink-0 bg-white border border-gray-200 rounded-md overflow-hidden flex items-center justify-center">
+                                            <img th:if="${product.imageUrl != null}" th:src="@{${product.imageUrl}}" alt="" class="h-full w-full object-contain p-1">
+                                            <i th:if="${product.imageUrl == null}" class="fas fa-image text-gray-300 text-lg"></i>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <a th:href="@{/products/{id}(id=${product.id})}" class="text-sm font-medium text-gray-900 truncate block hover:text-brand transition-colors" th:text="${product.name}">Gaming Joy Stick</a>
+                                            <p class="text-xs text-gray-500 truncate" th:text="${product.description != null ? (#strings.length(product.description) > 30 ? #strings.substring(product.description, 0, 30) + '...' : product.description) : 'No description'}">Detailed desc</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="text-sm text-gray-600 font-medium" th:text="'PRD' + ${#numbers.formatInteger(product.id, 3)}">PRD001</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="text-sm text-gray-600" th:text="${product.category?.name}">Electronics</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div th:if="${product.isPromotion}">
+                                        <div class="text-sm font-semibold text-gray-900" th:text="${#numbers.formatDecimal(product.discountedPrice, 0, 'COMMA', 0, 'POINT')} + '₫'">$99.99</div>
+                                        <div class="text-xs text-gray-400 line-through mt-0.5" th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')}">120₫</div>
+                                    </div>
+                                    <div th:unless="${product.isPromotion}">
+                                        <span class="text-sm font-semibold text-gray-900" th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')} + '₫'">$99.99</span>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span th:if="${product.isPromotion}" class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800">
+                                        Sale -<span th:text="${product.promotionPercent}"></span>%
+                                    </span>
+                                    <span th:unless="${product.isPromotion}" class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">
+                                        Active
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                    <div class="flex items-center justify-end gap-3 text-gray-400">
+                                        <!-- We can keep a View button even if not in the screenshot -->
+                                        <a th:href="@{/products/{id}(id=${product.id})}" class="hover:text-blue-500 transition-colors" title="View details">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a th:href="@{/products/edit/{id}(id=${product.id})}" sec:authorize="hasAnyAuthority('ADMIN', 'MANAGER')" class="hover:text-amber-500 transition-colors" title="Edit product">
+                                            <i class="far fa-edit"></i>
+                                        </a>
+                                        <a th:href="@{/products/delete/{id}(id=${product.id})}" sec:authorize="hasAnyAuthority('ADMIN', 'MANAGER')" onclick="return confirm('Are you sure you want to delete this product?')" class="hover:text-red-500 transition-colors" title="Delete">
+                                            <i class="far fa-trash-alt"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Footer Pagination -->
+                <div class="px-6 py-4 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-4 bg-gray-50/30">
+                    <!-- Pagination Buttons -->
+                    <div class="flex gap-1 justify-center order-2 sm:order-1" th:if="${totalPages > 0}">
+                        <a th:href="@{/products(page=${currentPage - 1})}" th:if="${currentPage > 1}" class="px-3 py-1 bg-gray-200 text-gray-600 rounded text-sm hover:bg-gray-300 transition-colors">Previous</a>
+                        <span th:unless="${currentPage > 1}" class="px-3 py-1 bg-gray-200 text-gray-400 rounded text-sm cursor-not-allowed">Previous</span>
+                        
+                        <th:block th:each="i : ${#numbers.sequence(1, totalPages)}">
+                            <a th:if="${currentPage != i}" th:href="@{/products(page=${i})}" class="px-3 py-1 bg-white border border-gray-300 text-gray-600 hover:bg-gray-50 rounded text-sm transition-colors" th:text="${i}">1</a>
+                            <span th:if="${currentPage == i}" class="px-3 py-1 bg-brand text-white border border-brand rounded text-sm font-medium" th:text="${i}">1</span>
+                        </th:block>
+                        
+                        <a th:href="@{/products(page=${currentPage + 1})}" th:if="${currentPage < totalPages}" class="px-3 py-1 bg-white border border-gray-300 text-gray-600 rounded text-sm hover:bg-gray-50 transition-colors">Next</a>
+                        <span th:unless="${currentPage < totalPages}" class="px-3 py-1 bg-white border border-gray-300 text-gray-400 rounded text-sm cursor-not-allowed">Next</span>
+                    </div>
+                    <div class="flex gap-1 justify-center order-2 sm:order-1" th:unless="${totalPages > 0}">
+                    </div>
+
+                    <!-- Info text -->
+                    <div class="text-sm text-gray-500 order-1 sm:order-2">
+                        Showing product per page
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<script>
+    function openSidebar() {
+        document.getElementById('sidebar').style.transform = 'translateX(0)';
+        document.getElementById('overlay').classList.remove('hidden');
+    }
+    function closeSidebar() {
+        document.getElementById('sidebar').style.transform = 'translateX(-100%)';
+        document.getElementById('overlay').classList.add('hidden');
+    }
+</script>
+
+</body>
+</html>
